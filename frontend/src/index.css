@@ -4,65 +4,117 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 40 20% 98%;
+    --foreground: 0 0% 4%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 0 0% 4%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.5rem;
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
-  }
- 
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
+    --popover-foreground: 0 0% 4%;
+    --primary: 214 68% 51%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 45 20% 95%;
+    --secondary-foreground: 0 0% 15%;
+    --muted: 45 15% 95%;
+    --muted-foreground: 40 4% 53%;
+    --accent: 214 68% 96%;
+    --accent-foreground: 214 68% 30%;
+    --destructive: 2 68% 56%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 40 12% 88%;
+    --input: 40 12% 88%;
+    --ring: 214 68% 51%;
+    --radius: 0.75rem;
+
+    --sidebar-background: 0 0% 7%;
+    --sidebar-foreground: 40 8% 78%;
+    --sidebar-primary: 214 68% 51%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-accent: 0 0% 13%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 0 0% 16%;
+    --sidebar-ring: 214 68% 51%;
+
+    /* Data-viz roles: light mode (see dataviz skill palette.md) */
+    --chart-surface: 60 14% 99%;
+    --chart-text-primary: 0 0% 4%;
+    --chart-text-secondary: 45 3% 31%;
+    --chart-text-muted: 45 3% 52%;
+    --chart-grid: 53 12% 87%;
+    --chart-baseline: 55 9% 74%;
+    --series-1: 213 68% 50%;
+    --series-2: 17 82% 56%;
+    --series-3: 159 73% 40%;
+    --series-4: 41 100% 46%;
+    --series-5: 337 70% 70%;
+    --series-6: 120 100% 26%;
+    --series-7: 249 48% 44%;
+    --series-8: 0 73% 59%;
+    --status-good: 120 86% 34%;
+    --status-warning: 41 96% 54%;
+    --status-serious: 17 79% 64%;
+    --status-critical: 0 61% 52%;
+
+    --shadow-color: 40 10% 15%;
   }
+}
+
+/*
+ * Deliberately outside @layer base: this Tailwind/PostCSS toolchain drops
+ * non-:root selectors declared inside @layer base (reproduced in isolation
+ * with a two-rule minimal case — not specific to this file's content). CSS
+ * custom-property overrides don't need to participate in the cascade layer
+ * anyway, so the rule stands on its own.
+ */
+.dark {
+    --background: 0 0% 5%;
+    --foreground: 0 0% 100%;
+    --card: 0 0% 8%;
+    --card-foreground: 0 0% 100%;
+    --popover: 0 0% 8%;
+    --popover-foreground: 0 0% 100%;
+    --primary: 214 78% 58%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 13%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 0 0% 13%;
+    --muted-foreground: 40 8% 76%;
+    --accent: 214 40% 18%;
+    --accent-foreground: 214 78% 78%;
+    --destructive: 0 63% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 17%;
+    --input: 0 0% 17%;
+    --ring: 214 78% 58%;
+
+    --sidebar-background: 0 0% 5%;
+    --sidebar-foreground: 40 8% 78%;
+    --sidebar-primary: 214 78% 58%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 13%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 0 0% 16%;
+    --sidebar-ring: 214 78% 58%;
+
+    --chart-surface: 60 2% 10%;
+    --chart-text-primary: 0 0% 100%;
+    --chart-text-secondary: 55 9% 74%;
+    --chart-text-muted: 45 3% 52%;
+    --chart-grid: 60 2% 17%;
+    --chart-baseline: 60 3% 21%;
+    --series-1: 213 77% 56%;
+    --series-2: 17 70% 50%;
+    --series-3: 159 73% 36%;
+    --series-4: 40 100% 39%;
+    --series-5: 338 61% 58%;
+    --series-6: 120 100% 26%;
+    --series-7: 247 69% 72%;
+    --series-8: 0 72% 65%;
+    --status-good: 120 86% 34%;
+    --status-warning: 41 96% 54%;
+    --status-serious: 17 79% 64%;
+    --status-critical: 0 61% 52%;
+
+    --shadow-color: 0 0% 0%;
 }
 
 @layer base {
@@ -71,5 +123,42 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+@layer utilities {
+  .shadow-elevation-low {
+    box-shadow:
+      0 1px 2px -1px hsl(var(--shadow-color) / 0.08),
+      0 1px 1px -1px hsl(var(--shadow-color) / 0.04);
+  }
+  .shadow-elevation-medium {
+    box-shadow:
+      0 4px 12px -4px hsl(var(--shadow-color) / 0.10),
+      0 2px 6px -3px hsl(var(--shadow-color) / 0.08),
+      0 1px 2px -1px hsl(var(--shadow-color) / 0.06);
+  }
+  .shadow-elevation-high {
+    box-shadow:
+      0 16px 32px -8px hsl(var(--shadow-color) / 0.16),
+      0 8px 16px -6px hsl(var(--shadow-color) / 0.10),
+      0 2px 4px -1px hsl(var(--shadow-color) / 0.06);
+  }
+  .bg-grid-fade {
+    background-image: radial-gradient(circle at 1px 1px, hsl(var(--border)) 1px, transparent 0);
+    background-size: 20px 20px;
+  }
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--border));
+    border-radius: 999px;
   }
 }

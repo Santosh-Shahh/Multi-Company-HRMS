@@ -30,6 +30,15 @@ export const formatCurrency = (value: string | number | null | undefined): strin
   });
 };
 
+/** Compact currency for dense table/card contexts, e.g. "$687K", "$3.8M". */
+export const formatCurrencyCompact = (value: number): string =>
+  value.toLocaleString(undefined, {
+    style: 'currency',
+    currency: 'USD',
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  });
+
 export const titleCase = (value: string): string =>
   value
     .toLowerCase()
