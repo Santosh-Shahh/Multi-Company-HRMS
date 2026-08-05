@@ -6,7 +6,7 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../components/ui/card';
-import { ShieldCheck, Building2, User as UserIcon, Sparkles } from 'lucide-react';
+import { ShieldCheck, Building2, User as UserIcon } from 'lucide-react';
 
 export default function Login() {
   const [email, setEmail] = useState('super@hrms.com');
@@ -141,7 +141,6 @@ export default function Login() {
             {/* Quick Demo Access Buttons */}
             <div className="pt-2">
               <div className="flex items-center gap-1.5 mb-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                <Sparkles className="w-3.5 h-3.5 text-primary" />
                 Quick Demo Logins
               </div>
               <div className="grid grid-cols-3 gap-2">
