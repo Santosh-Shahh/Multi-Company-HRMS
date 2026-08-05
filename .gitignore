@@ -1,0 +1,7 @@
+# OS
+.DS_Store
+
+# Editor/agent tooling (not project source)
+.agents/
+.claude/
+.windsurf/
