@@ -37,10 +37,15 @@ export const useAuth = create<AuthState>()(
       },
       fetchProfile: async () => {
         try {
-          const res = await api.get('/auth/me');
-          set({ user: { ...get().user!, ...res.data.user }, isAuthenticated: true });
-        } catch (error) {
-          get().logout();
+          const res = await api.get('/auth/me', { timeout: 3000 });
+          if (res.data?.user) {
+            set({ user: { ...get().user!, ...res.data.user }, isAuthenticated: true });
+          }
+        } catch (error: any) {
+          if (error.response?.status === 401) {
+            get().logout();
+          }
+          // Ignore network errors/timeouts so offline/demo mode stays authenticated
         }
       },
     }),
