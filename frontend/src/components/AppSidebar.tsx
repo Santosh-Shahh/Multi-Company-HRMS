@@ -10,6 +10,10 @@ import {
   UserSearch,
   ChevronsLeft,
   ChevronsRight,
+  BarChart3,
+  ShieldAlert,
+  User,
+  FolderCheck,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth, type UserRole } from '@/store/auth';
@@ -27,15 +31,30 @@ interface NavItem {
   roles: UserRole[];
 }
 
-const NAV_ITEMS: NavItem[] = [
-  { name: 'Dashboard', path: '/', icon: LayoutDashboard, roles: ['SUPER_ADMIN', 'COMPANY_ADMIN', 'HR', 'EMPLOYEE'] },
-  { name: 'Companies', path: '/companies', icon: Building2, roles: ['SUPER_ADMIN'] },
-  { name: 'Directory', path: '/directory', icon: Users, roles: ['COMPANY_ADMIN', 'HR', 'EMPLOYEE'] },
-  { name: 'Departments', path: '/departments', icon: Network, roles: ['COMPANY_ADMIN', 'HR', 'EMPLOYEE'] },
-  { name: 'Attendance', path: '/attendance', icon: CalendarDays, roles: ['COMPANY_ADMIN', 'HR', 'EMPLOYEE'] },
-  { name: 'Leaves', path: '/leaves', icon: FileText, roles: ['COMPANY_ADMIN', 'HR', 'EMPLOYEE'] },
-  { name: 'Payroll', path: '/payroll', icon: CreditCard, roles: ['COMPANY_ADMIN', 'HR', 'EMPLOYEE'] },
-  { name: 'Recruitment', path: '/recruitment', icon: UserSearch, roles: ['COMPANY_ADMIN', 'HR'] },
+const NAV_ITEMS_SUPER_ADMIN: NavItem[] = [
+  { name: 'Platform Overview', path: '/', icon: LayoutDashboard, roles: ['SUPER_ADMIN'] },
+  { name: 'Company Management', path: '/companies', icon: Building2, roles: ['SUPER_ADMIN'] },
+  { name: 'Company Comparison', path: '/comparison', icon: BarChart3, roles: ['SUPER_ADMIN'] },
+  { name: 'Security & Audit Logs', path: '/audit-logs', icon: ShieldAlert, roles: ['SUPER_ADMIN'] },
+];
+
+const NAV_ITEMS_COMPANY_ADMIN: NavItem[] = [
+  { name: 'HR Operations', path: '/', icon: LayoutDashboard, roles: ['COMPANY_ADMIN', 'HR'] },
+  { name: 'Employee Directory', path: '/directory', icon: Users, roles: ['COMPANY_ADMIN', 'HR'] },
+  { name: 'Departments', path: '/departments', icon: Network, roles: ['COMPANY_ADMIN', 'HR'] },
+  { name: 'Attendance Manager', path: '/attendance', icon: CalendarDays, roles: ['COMPANY_ADMIN', 'HR'] },
+  { name: 'Leave Approvals', path: '/leaves', icon: FileText, roles: ['COMPANY_ADMIN', 'HR'] },
+  { name: 'Payroll Processing', path: '/payroll', icon: CreditCard, roles: ['COMPANY_ADMIN', 'HR'] },
+  { name: 'Recruitment Funnel', path: '/recruitment', icon: UserSearch, roles: ['COMPANY_ADMIN', 'HR'] },
+];
+
+const NAV_ITEMS_EMPLOYEE: NavItem[] = [
+  { name: 'My Portal', path: '/', icon: LayoutDashboard, roles: ['EMPLOYEE'] },
+  { name: 'My Profile', path: '/my-profile', icon: User, roles: ['EMPLOYEE'] },
+  { name: 'My Attendance', path: '/my-attendance', icon: CalendarDays, roles: ['EMPLOYEE'] },
+  { name: 'My Leaves', path: '/my-leaves', icon: FileText, roles: ['EMPLOYEE'] },
+  { name: 'My Payslips', path: '/my-payslips', icon: CreditCard, roles: ['EMPLOYEE'] },
+  { name: 'My Documents', path: '/my-documents', icon: FolderCheck, roles: ['EMPLOYEE'] },
 ];
 
 export function AppSidebar({
@@ -50,7 +69,21 @@ export function AppSidebar({
 
   if (!user) return null;
 
-  const items = NAV_ITEMS.filter((item) => item.roles.includes(user.role));
+  let items: NavItem[] = [];
+  if (user.role === 'SUPER_ADMIN') {
+    items = NAV_ITEMS_SUPER_ADMIN;
+  } else if (user.role === 'COMPANY_ADMIN' || user.role === 'HR') {
+    items = NAV_ITEMS_COMPANY_ADMIN;
+  } else {
+    items = NAV_ITEMS_EMPLOYEE;
+  }
+
+  const roleLabel =
+    user.role === 'SUPER_ADMIN'
+      ? 'Platform Super Admin'
+      : user.role === 'COMPANY_ADMIN' || user.role === 'HR'
+      ? 'Company HR Admin'
+      : 'Employee Self-Service';
 
   return (
     <TooltipProvider delayDuration={200}>
@@ -65,9 +98,14 @@ export function AppSidebar({
             H
           </div>
           {!collapsed && (
-            <span className="truncate text-[15px] font-semibold tracking-tight text-sidebar-foreground">
-              HRMS <span className="text-sidebar-foreground/50">Platform</span>
-            </span>
+            <div className="flex flex-col truncate">
+              <span className="truncate text-sm font-semibold tracking-tight text-sidebar-foreground">
+                HRMS Platform
+              </span>
+              <span className="truncate text-[10px] font-medium text-sidebar-foreground/50 uppercase tracking-wider">
+                {roleLabel}
+              </span>
+            </div>
           )}
         </div>
 
@@ -86,7 +124,7 @@ export function AppSidebar({
                   'group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
                   collapsed && 'justify-center px-0',
                   isActive
-                    ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+                    ? 'bg-sidebar-accent text-sidebar-accent-foreground font-semibold'
                     : 'text-sidebar-foreground/70 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground'
                 )}
               >

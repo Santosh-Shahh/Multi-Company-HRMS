@@ -5,12 +5,21 @@ import RequireRole from './components/RequireRole';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Companies from './pages/Companies';
+import CompanyComparison from './pages/CompanyComparison';
+import AuditLogs from './pages/AuditLogs';
 import Directory from './pages/Directory';
 import Departments from './pages/Departments';
 import Attendance from './pages/Attendance';
 import Leaves from './pages/Leaves';
 import Payroll from './pages/Payroll';
 import Recruitment from './pages/Recruitment';
+
+// Employee self-service pages
+import MyProfile from './pages/MyProfile';
+import MyAttendance from './pages/MyAttendance';
+import MyLeaves from './pages/MyLeaves';
+import MyPayslips from './pages/MyPayslips';
+import MyDocuments from './pages/MyDocuments';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -31,6 +40,7 @@ function App() {
           <Route path="/" element={<DashboardLayout />}>
             <Route index element={<Dashboard />} />
 
+            {/* Super Admin Routes */}
             <Route
               path="companies"
               element={
@@ -39,6 +49,24 @@ function App() {
                 </RequireRole>
               }
             />
+            <Route
+              path="comparison"
+              element={
+                <RequireRole roles={['SUPER_ADMIN']}>
+                  <CompanyComparison />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="audit-logs"
+              element={
+                <RequireRole roles={['SUPER_ADMIN']}>
+                  <AuditLogs />
+                </RequireRole>
+              }
+            />
+
+            {/* Company HR / Shared Management Routes */}
             <Route path="directory" element={<Directory />} />
             <Route path="departments" element={<Departments />} />
             <Route path="attendance" element={<Attendance />} />
@@ -49,6 +77,48 @@ function App() {
               element={
                 <RequireRole roles={['SUPER_ADMIN', 'COMPANY_ADMIN', 'HR']}>
                   <Recruitment />
+                </RequireRole>
+              }
+            />
+
+            {/* Employee Self-Service Routes */}
+            <Route
+              path="my-profile"
+              element={
+                <RequireRole roles={['EMPLOYEE']}>
+                  <MyProfile />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="my-attendance"
+              element={
+                <RequireRole roles={['EMPLOYEE']}>
+                  <MyAttendance />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="my-leaves"
+              element={
+                <RequireRole roles={['EMPLOYEE']}>
+                  <MyLeaves />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="my-payslips"
+              element={
+                <RequireRole roles={['EMPLOYEE']}>
+                  <MyPayslips />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="my-documents"
+              element={
+                <RequireRole roles={['EMPLOYEE']}>
+                  <MyDocuments />
                 </RequireRole>
               }
             />

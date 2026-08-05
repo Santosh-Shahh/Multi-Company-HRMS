@@ -13,6 +13,10 @@ const badgeVariants = cva(
         success: "border-transparent bg-status-good/10 text-status-good",
         warning: "border-transparent bg-status-warning/15 text-amber-700 dark:text-status-warning",
         info: "border-transparent bg-series-1/10 text-series-1",
+        // Role-specific accent variants
+        purple: "border-transparent bg-purple-500/10 text-purple-700 dark:text-purple-400",
+        blue: "border-transparent bg-blue-500/10 text-blue-700 dark:text-blue-400",
+        emerald: "border-transparent bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
       },
     },
     defaultVariants: {
