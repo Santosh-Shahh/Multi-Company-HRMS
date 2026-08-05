@@ -1,151 +1,175 @@
 import {
-  Building2, Users, Wallet, Activity, ShieldCheck, Download
+  Building2, Users, Wallet, Activity, ShieldCheck, UserCog,
+  Download, Plus,
 } from 'lucide-react';
 import {
-  MOCK_COMPANIES,
-  TOTAL_MOCK_EMPLOYEES,
-  AVG_ATTENDANCE_PCT,
-  EMPLOYEE_GROWTH,
-  RECENT_ACTIVITY,
-  EXECUTIVE_INSIGHTS,
-  PAYROLL_SNAPSHOT,
+  MOCK_COMPANIES, TOTAL_MOCK_EMPLOYEES, TOTAL_HR_USERS, ACTIVE_COMPANIES,
+  EMPLOYEE_GROWTH, RECENT_ACTIVITY, EXECUTIVE_INSIGHTS,
+  PAYROLL_BY_COMPANY, COMPANY_DISTRIBUTION,
+  RECENTLY_ONBOARDED, TOTAL_MONTHLY_PAYROLL, TOTAL_OPEN_POSITIONS,
 } from '@/lib/mockData';
 import { KpiCard } from '@/components/KpiCard';
 import { ChartCard } from '@/components/ChartCard';
 import { LineTrendChart } from '@/components/charts/LineTrendChart';
-import { CompanyDistributionChart } from '@/components/charts/CompanyDistributionChart';
+import { BarChart } from '@/components/charts/BarChart';
+import { DonutChart } from '@/components/charts/DonutChart';
 import { ExecutiveInsights } from '@/components/ExecutiveInsights';
 import { CompanyComparisonTable } from '@/components/CompanyComparisonTable';
-import { CompanyOverviewCards } from '@/components/CompanyOverviewCards';
-import { GlobalActivityCenter } from '@/components/GlobalActivityCenter';
+import { CompanyRankings } from '@/components/widgets/CompanyRankings';
+import { RecentOnboarding } from '@/components/widgets/RecentOnboarding';
+import { ActivityFeed } from '@/components/widgets/ActivityFeed';
 import { Button } from '@/components/ui/button';
-import { formatCurrency } from '@/lib/format';
 import { Badge } from '@/components/ui/badge';
+import { formatCurrencyCompact } from '@/lib/format';
 
 export function SuperAdminDashboard() {
   return (
     <div className="space-y-8">
-      {/* Header Banner */}
-      <div className="rounded-2xl border border-border bg-gradient-to-r from-card via-card to-primary/5 p-6 shadow-elevation-low">
+
+      {/* ── Platform Control Header ─────────────────────────────── */}
+      <div className="relative overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-card via-card to-primary/5 p-6 shadow-elevation-low">
+        <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-primary/5 blur-3xl" />
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <Badge variant="info" className="px-2.5 py-0.5 text-xs font-semibold">
-                Super Admin Console
+            <div className="flex items-center gap-2 mb-2">
+              <Badge variant="info" className="text-[11px] font-bold tracking-wide px-2.5">
+                SUPER ADMIN CONSOLE
               </Badge>
-              <span className="text-xs text-muted-foreground">• Multi-Company Tenant Control</span>
+              <span className="text-xs text-muted-foreground">• August 5, 2026</span>
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               Platform Executive Overview
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Monitoring <span className="font-semibold text-foreground">{MOCK_COMPANIES.length} tenant companies</span>,{' '}
+            <p className="mt-1 max-w-xl text-sm text-muted-foreground">
+              Monitoring{' '}
+              <span className="font-semibold text-foreground">{MOCK_COMPANIES.length} tenant companies</span>,{' '}
               <span className="font-semibold text-foreground">{TOTAL_MOCK_EMPLOYEES.toLocaleString()} global employees</span>, and{' '}
-              <span className="font-semibold text-foreground">{formatCurrency(PAYROLL_SNAPSHOT.totalDisbursed)}</span> monthly payroll volume.
+              <span className="font-semibold text-foreground">{formatCurrencyCompact(TOTAL_MONTHLY_PAYROLL)}</span> monthly payroll disbursed across all tenants.
             </p>
           </div>
-
           <div className="flex items-center gap-3">
             <Button variant="outline" size="sm" className="gap-2">
-              <Download className="h-4 w-4" /> Export Platform Audit
+              <Download className="h-4 w-4" /> Export Audit Report
             </Button>
             <Button size="sm" className="gap-2">
-              <Building2 className="h-4 w-4" /> Add New Tenant
+              <Plus className="h-4 w-4" /> Onboard Tenant
             </Button>
           </div>
         </div>
       </div>
 
-      {/* Top Level Platform KPIs */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <KpiCard
-          label="Active Tenants"
-          value={MOCK_COMPANIES.length}
-          icon={Building2}
-          accent="series-7"
-          delta={0}
-          deltaLabel="100% Operational"
-        />
-        <KpiCard
-          label="Global Workforce"
-          value={TOTAL_MOCK_EMPLOYEES.toLocaleString()}
-          icon={Users}
-          accent="series-1"
-          delta={8.4}
-          deltaLabel="platform growth"
-        />
-        <KpiCard
-          label="Total Monthly Payroll"
-          value={formatCurrency(PAYROLL_SNAPSHOT.totalDisbursed)}
-          icon={Wallet}
-          accent="series-2"
-          delta={6.7}
-          deltaLabel="across all tenants"
-        />
-        <KpiCard
-          label="Avg Attendance %"
-          value={`${AVG_ATTENDANCE_PCT.toFixed(1)}%`}
-          icon={Activity}
-          accent="series-3"
-          delta={1.6}
-        />
-        <KpiCard
-          label="System SLA & Security"
-          value="99.98%"
-          icon={ShieldCheck}
-          accent="series-6"
-          delta={0.02}
-          deltaLabel="0 incidents"
-        />
+      {/* ── Platform KPIs (6 cards) ────────────────────────────── */}
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        <KpiCard label="Tenant Companies" value={MOCK_COMPANIES.length} icon={Building2} accent="series-7" delta={25.0} deltaLabel="YoY" />
+        <KpiCard label="Total Employees" value={TOTAL_MOCK_EMPLOYEES.toLocaleString()} icon={Users} accent="series-1" delta={8.4} deltaLabel="platform growth" />
+        <KpiCard label="Active Tenants" value={ACTIVE_COMPANIES} icon={Activity} accent="series-3" delta={0} deltaLabel="100% operational" />
+        <KpiCard label="Total HR Users" value={TOTAL_HR_USERS} icon={UserCog} accent="series-5" delta={3.2} />
+        <KpiCard label="Monthly Payroll" value={formatCurrencyCompact(TOTAL_MONTHLY_PAYROLL)} icon={Wallet} accent="series-2" delta={6.7} deltaLabel="vs last month" />
+        <KpiCard label="Platform Uptime" value="99.98%" icon={ShieldCheck} accent="series-6" delta={0.0} deltaLabel="SLA compliance" />
       </div>
 
-      {/* AI Executive Insights */}
+      {/* ── Executive AI Insights ──────────────────────────────── */}
       <ExecutiveInsights insights={EXECUTIVE_INSIGHTS} />
 
-      {/* Cross-Tenant Analytics & Growth */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <ChartCard
-            title="Platform Headcount Growth"
-            subtitle="Combined employee count across all tenant companies over the last 12 months"
-          >
-            <LineTrendChart data={EMPLOYEE_GROWTH} seriesColor="hsl(var(--series-1))" />
-          </ChartCard>
+      {/* ── Company Champion Rankings ──────────────────────────── */}
+      <div>
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <h2 className="text-base font-semibold text-foreground">Company Champion Rankings</h2>
+            <p className="text-xs text-muted-foreground">Top-performing tenants by key metric this quarter</p>
+          </div>
+          <Badge variant="outline" className="text-[11px]">Q3 2026</Badge>
         </div>
-        <ChartCard title="Tenant Distribution" subtitle="Headcount share by company">
-          <CompanyDistributionChart companies={MOCK_COMPANIES} />
-        </ChartCard>
+        <CompanyRankings />
       </div>
 
-      {/* Tenant Comparison Matrix */}
+      {/* ── Cross-Company Analytics ────────────────────────────── */}
+      <div>
+        <h2 className="mb-4 text-base font-semibold text-foreground">Cross-Company Analytics</h2>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <ChartCard title="Platform Headcount Growth" subtitle="Combined workforce across all tenants — trailing 12 months">
+              <LineTrendChart data={EMPLOYEE_GROWTH} seriesColor="hsl(var(--series-1))" />
+            </ChartCard>
+          </div>
+          <ChartCard title="Tenant Headcount Distribution" subtitle="Employee share by company">
+            <DonutChart
+              data={COMPANY_DISTRIBUTION}
+              centerLabel={TOTAL_MOCK_EMPLOYEES.toLocaleString()}
+              centerSubLabel="Total Employees"
+            />
+          </ChartCard>
+
+          <div className="lg:col-span-2">
+            <ChartCard title="Monthly Payroll by Company" subtitle="August 2026 disbursements (in $K)">
+              <BarChart
+                data={PAYROLL_BY_COMPANY}
+                seriesColor="hsl(var(--series-2))"
+                formatValue={(v) => `$${v.toFixed(0)}K`}
+              />
+            </ChartCard>
+          </div>
+          <ChartCard title="Open Positions" subtitle={`${TOTAL_OPEN_POSITIONS} roles across ${MOCK_COMPANIES.length} companies`}>
+            <div className="space-y-3 mt-2">
+              {MOCK_COMPANIES.sort((a, b) => b.openPositions - a.openPositions).map(c => (
+                <div key={c.id} className="flex items-center gap-3">
+                  <span className="w-20 shrink-0 truncate text-xs text-muted-foreground">{c.name.split(' ')[0]}</span>
+                  <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-series-5"
+                      style={{ width: `${(c.openPositions / TOTAL_OPEN_POSITIONS) * 100}%` }}
+                    />
+                  </div>
+                  <span className="w-6 shrink-0 text-right text-xs font-semibold text-foreground tabular-nums">
+                    {c.openPositions}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </ChartCard>
+        </div>
+      </div>
+
+      {/* ── Tenant Comparison Matrix ───────────────────────────── */}
       <div className="rounded-2xl border border-border bg-card p-6 shadow-elevation-low">
         <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h3 className="text-base font-semibold text-foreground">Cross-Company Comparison Matrix</h3>
+            <h2 className="text-base font-semibold text-foreground">Tenant Comparison Matrix</h2>
             <p className="text-xs text-muted-foreground">
-              Compare employee headcount, attendance rate, payroll disbursements, and health status across tenants.
+              Headcount, attendance, payroll, growth rate, and operational status across all {MOCK_COMPANIES.length} registered tenants.
             </p>
           </div>
-          <Badge variant="outline" className="w-fit text-xs font-medium">
-            Live Tenant Metrics
-          </Badge>
+          <Button variant="outline" size="sm" className="gap-1.5 self-start sm:self-auto">
+            <Download className="h-3.5 w-3.5" /> Export CSV
+          </Button>
         </div>
         <CompanyComparisonTable companies={MOCK_COMPANIES} />
       </div>
 
-      {/* Tenant Directory Grid */}
-      <div>
-        <div className="mb-4">
-          <h3 className="text-base font-semibold text-foreground">Tenant Companies Snapshot</h3>
-          <p className="text-xs text-muted-foreground">
-            Direct access to workforce performance cards for all registered tenant companies.
-          </p>
+      {/* ── Recently Onboarded + Activity Feed ────────────────── */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="rounded-2xl border border-border bg-card p-6 shadow-elevation-low">
+          <div className="mb-4">
+            <h2 className="text-base font-semibold text-foreground">Recently Onboarded Tenants</h2>
+            <p className="text-xs text-muted-foreground">Companies added to the platform in the last 30 days</p>
+          </div>
+          <RecentOnboarding companies={RECENTLY_ONBOARDED} />
         </div>
-        <CompanyOverviewCards companies={MOCK_COMPANIES} />
+
+        <div className="rounded-2xl border border-border bg-card p-6 shadow-elevation-low">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h2 className="text-base font-semibold text-foreground">Platform Activity Stream</h2>
+              <p className="text-xs text-muted-foreground">Real-time events across all tenants</p>
+            </div>
+            <Badge variant="outline" className="text-[11px]">Live</Badge>
+          </div>
+          <div className="max-h-72 overflow-y-auto scrollbar-thin pr-1">
+            <ActivityFeed items={RECENT_ACTIVITY} />
+          </div>
+        </div>
       </div>
 
-      {/* Platform Security & Activity Center */}
-      <GlobalActivityCenter items={RECENT_ACTIVITY} />
     </div>
   );
 }

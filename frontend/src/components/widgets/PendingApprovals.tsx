@@ -1,8 +1,16 @@
 import { Check, X } from 'lucide-react';
-import type { ApprovalItem } from '@/lib/mockData';
+import type { LeaveRequest } from '@/lib/mockData';
 import { Button } from '@/components/ui/button';
 
-export function PendingApprovals({ items }: { items: ApprovalItem[] }) {
+const TYPE_COLOR: Record<LeaveRequest['type'], string> = {
+  Annual: 'bg-series-1/10 text-series-1',
+  Sick: 'bg-status-serious/10 text-status-serious',
+  Casual: 'bg-series-4/10 text-series-4',
+  Maternity: 'bg-series-5/10 text-series-5',
+  Emergency: 'bg-status-critical/10 text-status-critical',
+};
+
+export function PendingApprovals({ items }: { items: LeaveRequest[] }) {
   return (
     <ul className="divide-y divide-border">
       {items.map((item) => (
@@ -11,9 +19,14 @@ export function PendingApprovals({ items }: { items: ApprovalItem[] }) {
             {item.employeeInitials}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-foreground">{item.employeeName}</p>
+            <div className="flex items-center gap-2 flex-wrap">
+              <p className="truncate text-sm font-medium text-foreground">{item.employeeName}</p>
+              <span className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${TYPE_COLOR[item.type]}`}>
+                {item.type}
+              </span>
+            </div>
             <p className="truncate text-xs text-muted-foreground">
-              {item.type} · {item.detail}
+              {item.dates} · {item.days} day{item.days !== 1 ? 's' : ''} · {item.reason}
             </p>
             <p className="text-[11px] text-muted-foreground/70">{item.company} · {item.submittedAgo}</p>
           </div>

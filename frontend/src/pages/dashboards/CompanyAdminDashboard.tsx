@@ -1,58 +1,68 @@
 import {
-  Users, UserCheck, CalendarDays, Wallet, Plus
+  Users, UserCheck, CalendarDays, Wallet, UserSearch, UserPlus,
+  Plus, Download,
 } from 'lucide-react';
 import {
-  ATTENDANCE_TREND,
-  HIRING_FUNNEL,
-  RECENT_ACTIVITY,
-  PENDING_APPROVALS,
-  NEW_HIRES,
-  UPCOMING_BIRTHDAYS,
-  MOCK_COMPANIES,
+  ATTENDANCE_TREND, HIRING_FUNNEL, PENDING_APPROVALS,
+  NEW_HIRES, UPCOMING_BIRTHDAYS, WORK_ANNIVERSARIES,
+  MOCK_COMPANIES, RECENT_ACTIVITY, UPCOMING_INTERVIEWS,
+  DEPARTMENT_DISTRIBUTION, HIRING_GROWTH,
 } from '@/lib/mockData';
 import { KpiCard } from '@/components/KpiCard';
 import { ChartCard } from '@/components/ChartCard';
 import { LineTrendChart } from '@/components/charts/LineTrendChart';
 import { HiringFunnelChart } from '@/components/charts/HiringFunnelChart';
+import { DonutChart } from '@/components/charts/DonutChart';
+import { BarChart } from '@/components/charts/BarChart';
+import { ActivityFeed } from '@/components/widgets/ActivityFeed';
 import { PendingApprovals } from '@/components/widgets/PendingApprovals';
 import { NewHires } from '@/components/widgets/NewHires';
 import { UpcomingBirthdays } from '@/components/widgets/UpcomingBirthdays';
-import { ActivityFeed } from '@/components/widgets/ActivityFeed';
+import { WorkAnniversaries } from '@/components/widgets/WorkAnniversaries';
+import { UpcomingInterviews } from '@/components/widgets/UpcomingInterviews';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/store/auth';
-import { formatCurrency } from '@/lib/format';
+import { formatCurrencyCompact } from '@/lib/format';
 
 export function CompanyAdminDashboard() {
   const { user } = useAuth();
-  const companyName = user?.companyName || 'Acme Corp';
-  const company = MOCK_COMPANIES.find(c => c.name === companyName) || MOCK_COMPANIES[0]!;
+  const companyId = user?.companyId ?? 'swiftdesk';
+  const company = MOCK_COMPANIES.find(c => c.id === companyId) ?? MOCK_COMPANIES[0]!;
+  const companyActivity = RECENT_ACTIVITY.filter(a =>
+    a.company === company.name || a.company === 'Acme Corp'
+  ).slice(0, 6);
+
+  const presentToday = Math.round(company.employees * (company.attendancePct / 100));
+  const onLeaveToday = Math.round(company.employees * 0.048);
 
   return (
     <div className="space-y-8">
-      {/* Company HR Operations Header */}
-      <div className="rounded-2xl border border-border bg-gradient-to-r from-card via-card to-blue-500/5 p-6 shadow-elevation-low">
+
+      {/* ── Company Command Header ──────────────────────────────── */}
+      <div className="relative overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-card via-card to-blue-500/5 p-6 shadow-elevation-low">
+        <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-blue-500/5 blur-3xl" />
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <Badge variant="blue" className="px-2.5 py-0.5 text-xs font-semibold">
-                HR Operations Console
+            <div className="flex items-center gap-2 mb-2">
+              <Badge variant="blue" className="text-[11px] font-bold tracking-wide px-2.5">
+                HR OPERATIONS CONSOLE
               </Badge>
-              <span className="text-xs text-muted-foreground">• {companyName} Tenant</span>
+              <span className="text-xs text-muted-foreground">• {company.name} Workspace</span>
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-              {companyName} Workforce Hub
+              {company.name} People Management
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Managing <span className="font-semibold text-foreground">{company.employees} active employees</span>,{' '}
-              <span className="font-semibold text-foreground">{company.departmentCount} departments</span>, and{' '}
-              <span className="font-semibold text-foreground">{formatCurrency(company.monthlyPayroll)}</span> monthly payroll.
+            <p className="mt-1 max-w-xl text-sm text-muted-foreground">
+              <span className="font-semibold text-foreground">{company.employees} active employees</span> across{' '}
+              <span className="font-semibold text-foreground">{company.departmentCount} departments</span>.{' '}
+              Monthly payroll: <span className="font-semibold text-foreground">{formatCurrencyCompact(company.monthlyPayroll)}</span>.{' '}
+              {PENDING_APPROVALS.length} items require your attention.
             </p>
           </div>
-
           <div className="flex items-center gap-3">
             <Button variant="outline" size="sm" className="gap-2">
-              <CalendarDays className="h-4 w-4" /> Run Payroll
+              <Download className="h-4 w-4" /> HR Report
             </Button>
             <Button size="sm" className="gap-2">
               <Plus className="h-4 w-4" /> Onboard Employee
@@ -61,114 +71,98 @@ export function CompanyAdminDashboard() {
         </div>
       </div>
 
-      {/* Company Admin KPIs */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <KpiCard
-          label="Total Employees"
-          value={company.employees}
-          icon={Users}
-          accent="series-1"
-          delta={company.growthPct}
-          deltaLabel="this quarter"
-        />
-        <KpiCard
-          label="Present Today"
-          value={`${Math.round(company.employees * (company.attendancePct / 100))}`}
-          icon={UserCheck}
-          accent="series-3"
-          delta={company.attendancePct}
-          deltaLabel={`${company.attendancePct}% attendance rate`}
-        />
-        <KpiCard
-          label="Pending Approvals"
-          value={PENDING_APPROVALS.length}
-          icon={CalendarDays}
-          accent="series-4"
-          delta={-2}
-          upIsGood={false}
-          deltaLabel="requires HR action"
-        />
-        <KpiCard
-          label="Monthly Disbursed Payroll"
-          value={formatCurrency(company.monthlyPayroll)}
-          icon={Wallet}
-          accent="series-2"
-          delta={4.2}
-          deltaLabel="August 2026"
-        />
+      {/* ── HR KPI Row (6 cards) ────────────────────────────────── */}
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        <KpiCard label="Total Employees" value={company.employees} icon={Users} accent="series-1" delta={company.growthPct} deltaLabel="this quarter" />
+        <KpiCard label="Present Today" value={presentToday} icon={UserCheck} accent="series-3" delta={1.2} deltaLabel={`${company.attendancePct.toFixed(1)}% rate`} />
+        <KpiCard label="On Leave Today" value={onLeaveToday} icon={CalendarDays} accent="series-4" delta={-0.8} upIsGood={false} deltaLabel="vs yesterday" />
+        <KpiCard label="Open Positions" value={company.openPositions} icon={UserSearch} accent="series-5" delta={14.0} deltaLabel="new this month" />
+        <KpiCard label="Monthly Payroll" value={formatCurrencyCompact(company.monthlyPayroll)} icon={Wallet} accent="series-2" delta={4.2} deltaLabel="August 2026" />
+        <KpiCard label="New Hires (Aug)" value={NEW_HIRES.length} icon={UserPlus} accent="series-6" delta={22.4} deltaLabel="vs last month" />
       </div>
 
-      {/* Analytics: Attendance Trend & Hiring Pipeline */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <ChartCard
-            title="14-Day Attendance Pattern"
-            subtitle={`Daily attendance rate (% present) for ${companyName}`}
-          >
-            <LineTrendChart
-              data={ATTENDANCE_TREND}
-              seriesColor="hsl(var(--series-3))"
-              formatValue={(v) => `${v.toFixed(1)}%`}
+      {/* ── Analytics Grid ──────────────────────────────────────── */}
+      <div>
+        <h2 className="mb-4 text-base font-semibold text-foreground">Workforce Analytics</h2>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <ChartCard title="14-Day Attendance Rate" subtitle={`Daily % present — ${company.name}`}>
+            <LineTrendChart data={ATTENDANCE_TREND} seriesColor="hsl(var(--series-3))" formatValue={(v) => `${v.toFixed(1)}%`} />
+          </ChartCard>
+
+          <ChartCard title="Department Distribution" subtitle="Employee headcount by department">
+            <DonutChart
+              data={DEPARTMENT_DISTRIBUTION}
+              centerLabel={`${company.employees}`}
+              centerSubLabel="Employees"
             />
           </ChartCard>
-        </div>
 
-        <ChartCard
-          title="Recruitment Pipeline"
-          subtitle={`Active candidates by hiring stage (${company.openPositions} open positions)`}
-        >
-          <HiringFunnelChart stages={HIRING_FUNNEL} />
-        </ChartCard>
+          <ChartCard title="Hiring Pipeline" subtitle={`${company.openPositions} open roles — candidates by stage`}>
+            <HiringFunnelChart stages={HIRING_FUNNEL} />
+          </ChartCard>
+
+          <ChartCard title="Monthly Hiring Volume" subtitle="New hires per month — last 6 months">
+            <BarChart data={HIRING_GROWTH} seriesColor="hsl(var(--series-1))" />
+          </ChartCard>
+        </div>
       </div>
 
-      {/* HR Action Center: Approvals & Activity */}
+      {/* ── HR Action Center ────────────────────────────────────── */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Pending Approvals Widget */}
+
+        {/* Pending Approvals */}
         <div className="rounded-2xl border border-border bg-card p-6 shadow-elevation-low lg:col-span-2">
           <div className="mb-5 flex items-center justify-between">
             <div>
-              <h3 className="text-base font-semibold text-foreground">Action Required: Leave & Payroll Approvals</h3>
-              <p className="text-xs text-muted-foreground">
-                Review and process pending employee leave requests and compensation updates.
-              </p>
+              <h2 className="text-base font-semibold text-foreground">Leave Approvals Required</h2>
+              <p className="text-xs text-muted-foreground">Review and process pending employee time-off requests.</p>
             </div>
-            <Badge variant="warning" className="px-2.5 py-1 text-xs">
+            <Badge variant="warning" className="px-2.5 py-1">
               {PENDING_APPROVALS.length} Pending
             </Badge>
           </div>
           <PendingApprovals items={PENDING_APPROVALS} />
         </div>
 
-        {/* Company Activity Stream */}
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-elevation-low lg:col-span-1">
-          <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-base font-semibold text-foreground">Recent HR Activity</h3>
-            <Button variant="ghost" size="sm" className="h-7 text-xs text-muted-foreground">
-              View Log
-            </Button>
+        {/* Upcoming Interviews */}
+        <div className="rounded-2xl border border-border bg-card p-6 shadow-elevation-low">
+          <div className="mb-4">
+            <h2 className="text-base font-semibold text-foreground">Scheduled Interviews</h2>
+            <p className="text-xs text-muted-foreground">Today & tomorrow's interview slots</p>
           </div>
-          <ActivityFeed items={RECENT_ACTIVITY.filter(a => a.company === companyName || a.company === 'Acme Corp')} />
+          <UpcomingInterviews interviews={UPCOMING_INTERVIEWS} />
         </div>
       </div>
 
-      {/* Team Engagement & Onboarding */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-elevation-low">
-          <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-base font-semibold text-foreground">Recent Joins & Onboarding</h3>
-            <span className="text-xs font-medium text-muted-foreground">This Month</span>
-          </div>
-          <NewHires hires={NEW_HIRES} />
-        </div>
+      {/* ── Team Engagement ─────────────────────────────────────── */}
+      <div>
+        <h2 className="mb-4 text-base font-semibold text-foreground">Team Engagement</h2>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
 
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-elevation-low">
-          <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-base font-semibold text-foreground">Birthdays & Anniversaries</h3>
-            <span className="text-xs font-medium text-muted-foreground">Upcoming Days</span>
+          <div className="rounded-2xl border border-border bg-card p-6 shadow-elevation-low">
+            <h3 className="mb-4 text-sm font-semibold text-foreground">New Employees This Month</h3>
+            <NewHires hires={NEW_HIRES} />
           </div>
-          <UpcomingBirthdays birthdays={UPCOMING_BIRTHDAYS} />
+
+          <div className="rounded-2xl border border-border bg-card p-6 shadow-elevation-low">
+            <h3 className="mb-4 text-sm font-semibold text-foreground">Work Anniversaries</h3>
+            <WorkAnniversaries anniversaries={WORK_ANNIVERSARIES} />
+            <div className="mt-4 border-t border-border pt-4">
+              <h3 className="mb-3 text-sm font-semibold text-foreground">Upcoming Birthdays</h3>
+              <UpcomingBirthdays birthdays={UPCOMING_BIRTHDAYS} />
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-border bg-card p-6 shadow-elevation-low">
+            <div className="mb-4 flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-foreground">Recent HR Activity</h3>
+              <Button variant="ghost" size="sm" className="h-7 text-xs text-muted-foreground">View All</Button>
+            </div>
+            <ActivityFeed items={companyActivity} />
+          </div>
         </div>
       </div>
+
     </div>
   );
 }
