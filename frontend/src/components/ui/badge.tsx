@@ -13,10 +13,13 @@ const badgeVariants = cva(
         success: "border-transparent bg-status-good/10 text-status-good",
         warning: "border-transparent bg-status-warning/15 text-amber-700 dark:text-status-warning",
         info: "border-transparent bg-series-1/10 text-series-1",
-        // Role-specific accent variants
-        purple: "border-transparent bg-purple-500/10 text-purple-700 dark:text-purple-400",
-        blue: "border-transparent bg-blue-500/10 text-blue-700 dark:text-blue-400",
-        emerald: "border-transparent bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
+        // Role-specific accent variants — named for where they're used (purple ~ Super
+        // Admin accent, blue ~ Company Admin accent, emerald ~ Employee accent), backed
+        // by the same series-* tokens as everything else so they stay in sync with theme
+        // changes instead of hardcoding a separate Tailwind color family.
+        purple: "border-transparent bg-series-7/10 text-series-7",
+        blue: "border-transparent bg-series-1/10 text-series-1",
+        emerald: "border-transparent bg-series-3/10 text-series-3",
       },
     },
     defaultVariants: {

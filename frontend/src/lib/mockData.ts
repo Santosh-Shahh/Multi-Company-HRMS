@@ -1,6 +1,6 @@
 /**
  * Enterprise HRMS Demo Data
- * 8 companies · 994 employees · 50+ activities · full recruitment, leave, payroll, attendance records
+ * 8 companies · 1,084 employees · 50+ activities · full recruitment, leave, payroll, attendance records
  * All data is presentation-ready. Swap for real API endpoints as they become available.
  */
 
@@ -31,58 +31,58 @@ export interface MockCompany {
 
 export const MOCK_COMPANIES: MockCompany[] = [
   {
-    id: 'swiftdesk', name: 'SwiftDesk', domain: 'swiftdesk.io', employees: 247, hrUsers: 4,
+    id: 'swiftdesk', name: 'SwiftDesk', domain: 'swiftdesk.io', employees: 268, hrUsers: 5,
     logoInitials: 'SD', logoAccent: 'series-1',
-    attendancePct: 96.8, monthlyPayroll: 1842000, openPositions: 12, departmentCount: 9,
+    attendancePct: 96.8, monthlyPayroll: 2014000, openPositions: 14, departmentCount: 9,
     growthPct: 22.4, retentionPct: 94.2, status: 'ACTIVE', industry: 'SaaS / Software',
     onboardedDate: 'Jan 12, 2024', healthScore: 94, plan: 'Enterprise',
   },
   {
-    id: 'technova', name: 'TechNova', domain: 'technova.ai', employees: 178, hrUsers: 3,
+    id: 'technova', name: 'TechNova', domain: 'technova.ai', employees: 193, hrUsers: 3,
     logoInitials: 'TN', logoAccent: 'series-2',
-    attendancePct: 94.3, monthlyPayroll: 1356000, openPositions: 8, departmentCount: 7,
+    attendancePct: 94.3, monthlyPayroll: 1471000, openPositions: 9, departmentCount: 7,
     growthPct: 14.7, retentionPct: 91.6, status: 'ACTIVE', industry: 'AI / Machine Learning',
     onboardedDate: 'Mar 5, 2024', healthScore: 88, plan: 'Enterprise',
   },
   {
-    id: 'cloudworks', name: 'CloudWorks', domain: 'cloudworks.dev', employees: 134, hrUsers: 2,
+    id: 'cloudworks', name: 'CloudWorks', domain: 'cloudworks.dev', employees: 146, hrUsers: 3,
     logoInitials: 'CW', logoAccent: 'series-3',
-    attendancePct: 95.1, monthlyPayroll: 978000, openPositions: 6, departmentCount: 6,
+    attendancePct: 95.1, monthlyPayroll: 1067000, openPositions: 7, departmentCount: 6,
     growthPct: 8.9, retentionPct: 93.0, status: 'ACTIVE', industry: 'Cloud Infrastructure',
     onboardedDate: 'Feb 18, 2024', healthScore: 91, plan: 'Growth',
   },
   {
-    id: 'fincore', name: 'FinCore', domain: 'fincore.io', employees: 96, hrUsers: 2,
+    id: 'fincore', name: 'FinCore', domain: 'fincore.io', employees: 104, hrUsers: 2,
     logoInitials: 'FC', logoAccent: 'series-4',
-    attendancePct: 97.2, monthlyPayroll: 864000, openPositions: 3, departmentCount: 5,
+    attendancePct: 97.2, monthlyPayroll: 937000, openPositions: 3, departmentCount: 5,
     growthPct: 5.3, retentionPct: 96.8, status: 'ACTIVE', industry: 'Fintech',
     onboardedDate: 'Apr 2, 2024', healthScore: 96, plan: 'Growth',
   },
   {
-    id: 'healthsync', name: 'HealthSync', domain: 'healthsync.care', employees: 115, hrUsers: 2,
+    id: 'healthsync', name: 'HealthSync', domain: 'healthsync.care', employees: 124, hrUsers: 2,
     logoInitials: 'HS', logoAccent: 'series-5',
-    attendancePct: 93.6, monthlyPayroll: 742000, openPositions: 5, departmentCount: 6,
+    attendancePct: 93.6, monthlyPayroll: 799000, openPositions: 5, departmentCount: 6,
     growthPct: -2.1, retentionPct: 89.4, status: 'AT_RISK', industry: 'HealthTech',
     onboardedDate: 'May 14, 2024', healthScore: 71, plan: 'Growth',
   },
   {
-    id: 'huntdigital', name: 'Hunt Digital', domain: 'huntdigital.co', employees: 89, hrUsers: 1,
+    id: 'huntdigital', name: 'Hunt Digital', domain: 'huntdigital.co', employees: 97, hrUsers: 2,
     logoInitials: 'HD', logoAccent: 'series-7',
-    attendancePct: 91.4, monthlyPayroll: 487000, openPositions: 4, departmentCount: 5,
+    attendancePct: 91.4, monthlyPayroll: 531000, openPositions: 4, departmentCount: 5,
     growthPct: 3.6, retentionPct: 88.2, status: 'ACTIVE', industry: 'Digital Marketing',
     onboardedDate: 'Jun 8, 2024', healthScore: 82, plan: 'Starter',
   },
   {
-    id: 'novasystems', name: 'Nova Systems', domain: 'novasystems.tech', employees: 72, hrUsers: 1,
+    id: 'novasystems', name: 'Nova Systems', domain: 'novasystems.tech', employees: 81, hrUsers: 1,
     logoInitials: 'NS', logoAccent: 'series-2',
-    attendancePct: 94.9, monthlyPayroll: 398000, openPositions: 2, departmentCount: 4,
+    attendancePct: 94.9, monthlyPayroll: 447000, openPositions: 3, departmentCount: 4,
     growthPct: 11.2, retentionPct: 92.1, status: 'ONBOARDING', industry: 'IT Services',
     onboardedDate: 'Jul 22, 2026', healthScore: 79, plan: 'Starter',
   },
   {
-    id: 'apex', name: 'Apex Solutions', domain: 'apexsolutions.com', employees: 63, hrUsers: 1,
+    id: 'apex', name: 'Apex Solutions', domain: 'apexsolutions.com', employees: 71, hrUsers: 1,
     logoInitials: 'AS', logoAccent: 'series-3',
-    attendancePct: 95.8, monthlyPayroll: 312000, openPositions: 1, departmentCount: 4,
+    attendancePct: 95.8, monthlyPayroll: 351000, openPositions: 2, departmentCount: 4,
     growthPct: 7.8, retentionPct: 90.7, status: 'ACTIVE', industry: 'Consulting',
     onboardedDate: 'Aug 1, 2026', healthScore: 85, plan: 'Starter',
   },
@@ -115,10 +115,10 @@ export const COMPANY_RANKINGS = {
 export interface TrendPoint { label: string; value: number; }
 
 export const EMPLOYEE_GROWTH: TrendPoint[] = [
-  { label: 'Sep', value: 612 }, { label: 'Oct', value: 638 }, { label: 'Nov', value: 661 },
-  { label: 'Dec', value: 679 }, { label: 'Jan', value: 701 }, { label: 'Feb', value: 724 },
-  { label: 'Mar', value: 748 }, { label: 'Apr', value: 782 }, { label: 'May', value: 831 },
-  { label: 'Jun', value: 897 }, { label: 'Jul', value: 951 }, { label: 'Aug', value: 994 },
+  { label: 'Sep', value: 668 }, { label: 'Oct', value: 697 }, { label: 'Nov', value: 722 },
+  { label: 'Dec', value: 741 }, { label: 'Jan', value: 765 }, { label: 'Feb', value: 790 },
+  { label: 'Mar', value: 817 }, { label: 'Apr', value: 854 }, { label: 'May', value: 907 },
+  { label: 'Jun', value: 979 }, { label: 'Jul', value: 1038 }, { label: 'Aug', value: 1084 },
 ];
 
 export const ATTENDANCE_TREND: TrendPoint[] = [
@@ -169,14 +169,36 @@ export const COMPANY_DISTRIBUTION: DonutSlice[] = MOCK_COMPANIES.map((c, i) => (
 }));
 
 export const DEPARTMENT_DISTRIBUTION: DonutSlice[] = [
-  { label: 'Engineering', value: 298, color: 'hsl(var(--series-1))' },
-  { label: 'Sales', value: 154, color: 'hsl(var(--series-2))' },
-  { label: 'Marketing', value: 112, color: 'hsl(var(--series-3))' },
-  { label: 'Finance', value: 89, color: 'hsl(var(--series-4))' },
-  { label: 'Operations', value: 97, color: 'hsl(var(--series-5))' },
-  { label: 'HR', value: 64, color: 'hsl(var(--series-7))' },
-  { label: 'Product', value: 121, color: 'hsl(var(--series-6))' },
-  { label: 'Customer Support', value: 59, color: 'hsl(var(--series-8))' },
+  { label: 'Engineering', value: 325, color: 'hsl(var(--series-1))' },
+  { label: 'Sales', value: 168, color: 'hsl(var(--series-2))' },
+  { label: 'Marketing', value: 122, color: 'hsl(var(--series-3))' },
+  { label: 'Finance', value: 97, color: 'hsl(var(--series-4))' },
+  { label: 'Operations', value: 106, color: 'hsl(var(--series-5))' },
+  { label: 'HR', value: 70, color: 'hsl(var(--series-7))' },
+  { label: 'Product', value: 132, color: 'hsl(var(--series-6))' },
+  { label: 'Customer Support', value: 64, color: 'hsl(var(--series-8))' },
+];
+
+// ─── Department Health (Company Admin dashboard) ──────────────────────────────
+
+export interface DepartmentHealth {
+  id: string;
+  name: string;
+  headcount: number;
+  attendancePct: number;
+  openPositions: number;
+  manager: string;
+  color: string;
+}
+
+/** Per-department breakdown for the Company Admin's "Department Overview" panel. */
+export const DEPARTMENT_HEALTH: DepartmentHealth[] = [
+  { id: 'd1', name: 'Engineering', headcount: 84, attendancePct: 97.1, openPositions: 5, manager: 'Tom Bakker', color: 'hsl(var(--series-1))' },
+  { id: 'd2', name: 'Sales', headcount: 41, attendancePct: 93.8, openPositions: 3, manager: 'Diego Alves', color: 'hsl(var(--series-2))' },
+  { id: 'd3', name: 'Product', headcount: 28, attendancePct: 96.4, openPositions: 2, manager: 'Marcus Webb', color: 'hsl(var(--series-6))' },
+  { id: 'd4', name: 'Marketing', headcount: 22, attendancePct: 94.9, openPositions: 1, manager: 'Sofia Reyes', color: 'hsl(var(--series-3))' },
+  { id: 'd5', name: 'Customer Support', headcount: 19, attendancePct: 98.2, openPositions: 0, manager: 'Nadia Rahman', color: 'hsl(var(--series-8))' },
+  { id: 'd6', name: 'HR', headcount: 12, attendancePct: 95.6, openPositions: 1, manager: 'Fatima Al-Sayed', color: 'hsl(var(--series-7))' },
 ];
 
 // My personal leave usage donut
@@ -399,7 +421,12 @@ export const EXECUTIVE_INSIGHTS: ExecutiveInsight[] = [
   { id: 'i1', headline: 'SwiftDesk is your fastest-growing tenant', detail: 'Headcount grew 22.4% this quarter — outpacing all other tenants on the platform.', company: 'SwiftDesk', tone: 'positive' },
   { id: 'i2', headline: 'FinCore leads platform retention at 96.8%', detail: 'Well above the 92.1% platform average. No attrition risk detected this quarter.', company: 'FinCore', tone: 'positive' },
   { id: 'i3', headline: 'HealthSync flagged with headcount contraction', detail: '-2.1% growth this quarter — the only tenant shrinking. Recommend a check-in with their HR lead.', company: 'HealthSync', tone: 'warning' },
-  { id: 'i4', headline: 'Platform crossed 994 total employees milestone', detail: 'Up from 612 in September 2025, representing 62.4% year-on-year headcount growth.', company: 'Platform', tone: 'positive' },
+  {
+    id: 'i4',
+    headline: `Platform crossed ${TOTAL_MOCK_EMPLOYEES.toLocaleString()} total employees milestone`,
+    detail: `Up from ${EMPLOYEE_GROWTH[0]!.value} in September 2025, representing ${(((TOTAL_MOCK_EMPLOYEES - EMPLOYEE_GROWTH[0]!.value) / EMPLOYEE_GROWTH[0]!.value) * 100).toFixed(1)}% year-on-year headcount growth.`,
+    company: 'Platform', tone: 'positive',
+  },
   { id: 'i5', headline: 'Nova Systems and Apex Solutions recently onboarded', detail: '2 new tenants added in the last 15 days. Onboarding workflows triggered automatically.', company: 'Platform', tone: 'neutral' },
 ];
 
@@ -446,3 +473,30 @@ export const MOCK_HOLIDAYS: Holiday[] = [
 export const RECENTLY_ONBOARDED = MOCK_COMPANIES.filter(c =>
   ['novasystems', 'apex'].includes(c.id)
 );
+
+// ─── Company Admins ───────────────────────────────────────────────────────────
+
+export interface CompanyAdmin {
+  id: string;
+  name: string;
+  initials: string;
+  email: string;
+  title: string;
+  company: string;
+  companyId: string;
+  status: 'ACTIVE' | 'INVITED';
+  lastActive: string;
+  permissions: 'Full access' | 'Restricted';
+}
+
+/** One primary HR/company admin per tenant — the person who manages that company's account. */
+export const COMPANY_ADMINS: CompanyAdmin[] = [
+  { id: 'ca1', name: 'Fatima Al-Sayed', initials: 'FA', email: 'fatima.a@swiftdesk.io', title: 'HR Manager', company: 'SwiftDesk', companyId: 'swiftdesk', status: 'ACTIVE', lastActive: '12 minutes ago', permissions: 'Full access' },
+  { id: 'ca2', name: 'Daniel Ferreira', initials: 'DF', email: 'daniel.f@technova.ai', title: 'Head of People', company: 'TechNova', companyId: 'technova', status: 'ACTIVE', lastActive: '1 hour ago', permissions: 'Full access' },
+  { id: 'ca3', name: 'Naomi Cheng', initials: 'NC', email: 'naomi.cheng@cloudworks.dev', title: 'HR Business Partner', company: 'CloudWorks', companyId: 'cloudworks', status: 'ACTIVE', lastActive: '3 hours ago', permissions: 'Full access' },
+  { id: 'ca4', name: 'Kenji Watanabe', initials: 'KW', email: 'kenji.w@fincore.io', title: 'People Operations Lead', company: 'FinCore', companyId: 'fincore', status: 'ACTIVE', lastActive: 'Yesterday', permissions: 'Restricted' },
+  { id: 'ca5', name: 'Chloe Bergström', initials: 'CB', email: 'chloe.b@healthsync.care', title: 'Talent Partner', company: 'HealthSync', companyId: 'healthsync', status: 'ACTIVE', lastActive: '2 days ago', permissions: 'Full access' },
+  { id: 'ca6', name: 'Sofia Reyes', initials: 'SR', email: 'sofia.r@huntdigital.co', title: 'HR Generalist', company: 'Hunt Digital', companyId: 'huntdigital', status: 'ACTIVE', lastActive: '5 hours ago', permissions: 'Full access' },
+  { id: 'ca7', name: 'Marcus Webb', initials: 'MW', email: 'marcus.webb@novasystems.tech', title: 'Founding HR Lead', company: 'Nova Systems', companyId: 'novasystems', status: 'INVITED', lastActive: 'Never signed in', permissions: 'Full access' },
+  { id: 'ca8', name: 'Priya Sharma', initials: 'PS', email: 'priya.sharma@apexsolutions.com', title: 'HR Coordinator', company: 'Apex Solutions', companyId: 'apex', status: 'INVITED', lastActive: 'Never signed in', permissions: 'Restricted' },
+];

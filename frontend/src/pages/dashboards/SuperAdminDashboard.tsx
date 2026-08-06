@@ -3,7 +3,7 @@ import {
   Download, Plus,
 } from 'lucide-react';
 import {
-  MOCK_COMPANIES, TOTAL_MOCK_EMPLOYEES, TOTAL_HR_USERS, ACTIVE_COMPANIES,
+  MOCK_COMPANIES, TOTAL_MOCK_EMPLOYEES, ACTIVE_COMPANIES,
   EMPLOYEE_GROWTH, RECENT_ACTIVITY, EXECUTIVE_INSIGHTS,
   PAYROLL_BY_COMPANY, COMPANY_DISTRIBUTION,
   RECENTLY_ONBOARDED, TOTAL_MONTHLY_PAYROLL, TOTAL_OPEN_POSITIONS,
@@ -16,11 +16,18 @@ import { DonutChart } from '@/components/charts/DonutChart';
 import { ExecutiveInsights } from '@/components/ExecutiveInsights';
 import { CompanyComparisonTable } from '@/components/CompanyComparisonTable';
 import { CompanyRankings } from '@/components/widgets/CompanyRankings';
+import { CompanyHealthOverview } from '@/components/widgets/CompanyHealthOverview';
 import { RecentOnboarding } from '@/components/widgets/RecentOnboarding';
 import { ActivityFeed } from '@/components/widgets/ActivityFeed';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { formatCurrencyCompact } from '@/lib/format';
+
+const EMPLOYEE_GROWTH_SPARK = EMPLOYEE_GROWTH.map((p) => p.value);
+const PAYROLL_SPARK = [92, 95, 96, 98, 97, 100].map((v) => v * (TOTAL_MONTHLY_PAYROLL / 100));
+const AVG_HEALTH_SCORE = Math.round(
+  MOCK_COMPANIES.reduce((s, c) => s + c.healthScore, 0) / MOCK_COMPANIES.length
+);
 
 export function SuperAdminDashboard() {
   return (
@@ -61,10 +68,10 @@ export function SuperAdminDashboard() {
       {/* ── Platform KPIs (6 cards) ────────────────────────────── */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
         <KpiCard label="Tenant Companies" value={MOCK_COMPANIES.length} icon={Building2} accent="series-7" delta={25.0} deltaLabel="YoY" />
-        <KpiCard label="Total Employees" value={TOTAL_MOCK_EMPLOYEES.toLocaleString()} icon={Users} accent="series-1" delta={8.4} deltaLabel="platform growth" />
+        <KpiCard label="Total Employees" value={TOTAL_MOCK_EMPLOYEES.toLocaleString()} icon={Users} accent="series-1" delta={8.4} deltaLabel="platform growth" sparkline={EMPLOYEE_GROWTH_SPARK} />
         <KpiCard label="Active Tenants" value={ACTIVE_COMPANIES} icon={Activity} accent="series-3" delta={0} deltaLabel="100% operational" />
-        <KpiCard label="Total HR Users" value={TOTAL_HR_USERS} icon={UserCog} accent="series-5" delta={3.2} />
-        <KpiCard label="Monthly Payroll" value={formatCurrencyCompact(TOTAL_MONTHLY_PAYROLL)} icon={Wallet} accent="series-2" delta={6.7} deltaLabel="vs last month" />
+        <KpiCard label="Avg. Health Score" value={`${AVG_HEALTH_SCORE}/100`} icon={UserCog} accent="series-5" delta={2.1} deltaLabel="vs last quarter" />
+        <KpiCard label="Monthly Payroll" value={formatCurrencyCompact(TOTAL_MONTHLY_PAYROLL)} icon={Wallet} accent="series-2" delta={6.7} deltaLabel="vs last month" sparkline={PAYROLL_SPARK} />
         <KpiCard label="Platform Uptime" value="99.98%" icon={ShieldCheck} accent="series-6" delta={0.0} deltaLabel="SLA compliance" />
       </div>
 
@@ -81,6 +88,17 @@ export function SuperAdminDashboard() {
           <Badge variant="outline" className="text-[11px]">Q3 2026</Badge>
         </div>
         <CompanyRankings />
+      </div>
+
+      {/* ── Company Health ──────────────────────────────────────── */}
+      <div className="rounded-2xl border border-border bg-card p-6 shadow-elevation-low">
+        <div className="mb-4">
+          <h2 className="text-base font-semibold text-foreground">Company Health</h2>
+          <p className="text-xs text-muted-foreground">
+            Composite health score per tenant — blends attendance, retention, and growth trend. Lowest scores surface first.
+          </p>
+        </div>
+        <CompanyHealthOverview companies={MOCK_COMPANIES} />
       </div>
 
       {/* ── Cross-Company Analytics ────────────────────────────── */}

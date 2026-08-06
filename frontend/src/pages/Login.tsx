@@ -17,10 +17,24 @@ export default function Login() {
   const login = useAuth((state) => state.login);
   const navigate = useNavigate();
 
+  /**
+   * Demo buttons intentionally skip the real backend entirely and log in
+   * with mock data straight away. They used to reuse `executeAuth` (which
+   * tries the live API first with a hardcoded "demo123" password), but that
+   * password doesn't match any seeded account, so the backend always
+   * rejected it with 401 — and the axios response interceptor's hard
+   * `window.location.href` redirect on 401 would then race the fallback
+   * mock-login code and usually win, bouncing the user straight back to
+   * /login. Going directly to mock auth avoids the live call, the always-401,
+   * and the redirect race in one move.
+   */
   const handleDemoLogin = (demoEmail: string, demoRole: UserRole) => {
     setEmail(demoEmail);
     setPassword('demo123');
-    executeAuth(demoEmail, demoRole);
+    setError('');
+    const mockAuth = getMockUserForEmail(demoEmail, demoRole);
+    login(mockAuth.token, mockAuth.user);
+    navigate('/');
   };
 
   const getMockUserForEmail = (inputEmail: string, forcedRole?: UserRole) => {

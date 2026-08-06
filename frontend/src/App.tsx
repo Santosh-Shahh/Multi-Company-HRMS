@@ -5,8 +5,11 @@ import RequireRole from './components/RequireRole';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Companies from './pages/Companies';
-import CompanyComparison from './pages/CompanyComparison';
+import CompanyAdmins from './pages/CompanyAdmins';
+import PlatformAnalytics from './pages/PlatformAnalytics';
 import AuditLogs from './pages/AuditLogs';
+import Reports from './pages/Reports';
+import Settings from './pages/Settings';
 import Directory from './pages/Directory';
 import Departments from './pages/Departments';
 import Attendance from './pages/Attendance';
@@ -50,10 +53,18 @@ function App() {
               }
             />
             <Route
-              path="comparison"
+              path="company-admins"
               element={
                 <RequireRole roles={['SUPER_ADMIN']}>
-                  <CompanyComparison />
+                  <CompanyAdmins />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="analytics/:view"
+              element={
+                <RequireRole roles={['SUPER_ADMIN']}>
+                  <PlatformAnalytics />
                 </RequireRole>
               }
             />
@@ -62,6 +73,24 @@ function App() {
               element={
                 <RequireRole roles={['SUPER_ADMIN']}>
                   <AuditLogs />
+                </RequireRole>
+              }
+            />
+
+            {/* Shared Management Routes */}
+            <Route
+              path="reports"
+              element={
+                <RequireRole roles={['SUPER_ADMIN', 'COMPANY_ADMIN', 'HR']}>
+                  <Reports />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="settings"
+              element={
+                <RequireRole roles={['SUPER_ADMIN', 'COMPANY_ADMIN', 'HR', 'EMPLOYEE']}>
+                  <Settings />
                 </RequireRole>
               }
             />

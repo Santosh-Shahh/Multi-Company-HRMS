@@ -3,6 +3,7 @@ import type { MockCompany } from '@/lib/mockData';
 import { formatCurrencyCompact } from '@/lib/format';
 import { COMPANY_LOGO_STYLES, COMPANY_STATUS_LABEL, COMPANY_STATUS_VARIANT } from '@/lib/companyStyles';
 import { Badge } from '@/components/ui/badge';
+import { HealthScoreRing } from '@/components/HealthScoreRing';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
@@ -21,6 +22,7 @@ export function CompanyComparisonTable({ companies }: { companies: MockCompany[]
             <TableHead className="text-right">Payroll</TableHead>
             <TableHead className="text-right">Open positions</TableHead>
             <TableHead className="text-right">Growth %</TableHead>
+            <TableHead>Health</TableHead>
             <TableHead>Status</TableHead>
           </TableRow>
         </TableHeader>
@@ -68,6 +70,9 @@ export function CompanyComparisonTable({ companies }: { companies: MockCompany[]
                     {isPositiveGrowth ? '+' : ''}
                     {company.growthPct.toFixed(1)}%
                   </span>
+                </TableCell>
+                <TableCell>
+                  <HealthScoreRing score={company.healthScore} size={36} thickness={3.5} />
                 </TableCell>
                 <TableCell>
                   <Badge variant={COMPANY_STATUS_VARIANT[company.status]}>{COMPANY_STATUS_LABEL[company.status]}</Badge>

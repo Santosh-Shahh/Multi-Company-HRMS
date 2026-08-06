@@ -34,16 +34,18 @@ const SUPER_ADMIN_NAV: NavGroup[] = [
     ],
   },
   {
-    label: 'Intelligence',
+    label: 'Analytics',
     items: [
-      { name: 'Platform Analytics', path: '/comparison', icon: BarChart3, roles: ['SUPER_ADMIN'] },
-      { name: 'Audit Logs', path: '/audit-logs', icon: ShieldAlert, roles: ['SUPER_ADMIN'] },
-      { name: 'Reports', path: '/reports', icon: FileText, roles: ['SUPER_ADMIN'] },
+      { name: 'Workforce Analytics', path: '/analytics/workforce', icon: Users, roles: ['SUPER_ADMIN'] },
+      { name: 'Payroll Analytics', path: '/analytics/payroll', icon: CreditCard, roles: ['SUPER_ADMIN'] },
+      { name: 'Growth Analytics', path: '/analytics/growth', icon: BarChart3, roles: ['SUPER_ADMIN'] },
     ],
   },
   {
-    label: 'System',
+    label: 'Management',
     items: [
+      { name: 'Audit Logs', path: '/audit-logs', icon: ShieldAlert, roles: ['SUPER_ADMIN'] },
+      { name: 'Reports', path: '/reports', icon: FileText, roles: ['SUPER_ADMIN'] },
       { name: 'Settings', path: '/settings', icon: Settings, roles: ['SUPER_ADMIN'] },
     ],
   },
@@ -57,17 +59,17 @@ const COMPANY_ADMIN_NAV: NavGroup[] = [
     ],
   },
   {
-    label: 'People',
+    label: 'Workforce',
     items: [
       { name: 'Employees', path: '/directory', icon: Users, roles: ['COMPANY_ADMIN', 'HR'] },
       { name: 'Departments', path: '/departments', icon: Network, roles: ['COMPANY_ADMIN', 'HR'] },
+      { name: 'Attendance', path: '/attendance', icon: CalendarDays, roles: ['COMPANY_ADMIN', 'HR'] },
+      { name: 'Leaves', path: '/leaves', icon: FileText, roles: ['COMPANY_ADMIN', 'HR'] },
     ],
   },
   {
     label: 'Operations',
     items: [
-      { name: 'Attendance', path: '/attendance', icon: CalendarDays, roles: ['COMPANY_ADMIN', 'HR'] },
-      { name: 'Leaves', path: '/leaves', icon: FileText, roles: ['COMPANY_ADMIN', 'HR'] },
       { name: 'Payroll', path: '/payroll', icon: CreditCard, roles: ['COMPANY_ADMIN', 'HR'] },
       { name: 'Recruitment', path: '/recruitment', icon: UserSearch, roles: ['COMPANY_ADMIN', 'HR'] },
     ],
@@ -76,6 +78,11 @@ const COMPANY_ADMIN_NAV: NavGroup[] = [
     label: 'Insights',
     items: [
       { name: 'Reports', path: '/reports', icon: BarChart3, roles: ['COMPANY_ADMIN', 'HR'] },
+    ],
+  },
+  {
+    label: '',
+    items: [
       { name: 'Settings', path: '/settings', icon: Settings, roles: ['COMPANY_ADMIN', 'HR'] },
     ],
   },
@@ -83,29 +90,14 @@ const COMPANY_ADMIN_NAV: NavGroup[] = [
 
 const EMPLOYEE_NAV: NavGroup[] = [
   {
-    label: 'My Portal',
+    label: '',
     items: [
       { name: 'Dashboard', path: '/', icon: LayoutDashboard, roles: ['EMPLOYEE'] },
       { name: 'My Profile', path: '/my-profile', icon: User, roles: ['EMPLOYEE'] },
-    ],
-  },
-  {
-    label: 'Work',
-    items: [
       { name: 'Attendance', path: '/my-attendance', icon: CalendarDays, roles: ['EMPLOYEE'] },
       { name: 'Leaves', path: '/my-leaves', icon: FileText, roles: ['EMPLOYEE'] },
-    ],
-  },
-  {
-    label: 'Finance & Docs',
-    items: [
       { name: 'Payslips', path: '/my-payslips', icon: CreditCard, roles: ['EMPLOYEE'] },
       { name: 'Documents', path: '/my-documents', icon: FolderCheck, roles: ['EMPLOYEE'] },
-    ],
-  },
-  {
-    label: 'Account',
-    items: [
       { name: 'Settings', path: '/settings', icon: Settings, roles: ['EMPLOYEE'] },
     ],
   },
@@ -193,9 +185,9 @@ export function AppSidebar({
 
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto py-3 scrollbar-thin">
-          {groups.map((group) => (
-            <div key={group.label} className="mb-1 px-3">
-              {!collapsed && (
+          {groups.map((group, groupIndex) => (
+            <div key={groupIndex} className="mb-1 px-3">
+              {!collapsed && group.label && (
                 <p className="mb-1 mt-3 px-3 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/30 first:mt-1">
                   {group.label}
                 </p>

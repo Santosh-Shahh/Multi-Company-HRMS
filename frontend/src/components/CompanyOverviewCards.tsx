@@ -4,6 +4,7 @@ import { formatCurrencyCompact } from '@/lib/format';
 import { COMPANY_LOGO_STYLES, COMPANY_STATUS_LABEL, COMPANY_STATUS_VARIANT } from '@/lib/companyStyles';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { HealthScoreRing } from '@/components/HealthScoreRing';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -64,8 +65,9 @@ export function CompanyOverviewCards({ companies }: { companies: MockCompany[] }
             </DropdownMenu>
           </div>
 
-          <div className="mt-4">
+          <div className="mt-4 flex items-center justify-between">
             <Badge variant={COMPANY_STATUS_VARIANT[company.status]}>{COMPANY_STATUS_LABEL[company.status]}</Badge>
+            <HealthScoreRing score={company.healthScore} size={40} thickness={4} />
           </div>
 
           <div className="mt-4 space-y-2 border-t border-border pt-4">

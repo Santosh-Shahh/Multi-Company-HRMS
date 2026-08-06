@@ -14,6 +14,29 @@ interface KpiCardProps {
   /** Whether a positive delta is a good outcome (false flips the color, e.g. "attrition"). */
   upIsGood?: boolean;
   isLoading?: boolean;
+  /** Optional trailing values for a tiny inline trend line — pure decoration, no axes/labels. */
+  sparkline?: number[];
+}
+
+function Sparkline({ values, color }: { values: number[]; color: string }) {
+  const width = 72;
+  const height = 28;
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = max - min || 1;
+  const points = values
+    .map((v, i) => {
+      const x = (i / (values.length - 1)) * width;
+      const y = height - ((v - min) / span) * height;
+      return `${x},${y}`;
+    })
+    .join(' ');
+
+  return (
+    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="overflow-visible" aria-hidden="true">
+      <polyline points={points} fill="none" stroke={color} strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" opacity={0.85} />
+    </svg>
+  );
 }
 
 const ACCENT_STYLES: Record<KpiCardProps['accent'], { icon: string; glow: string }> = {
@@ -36,6 +59,7 @@ export function KpiCard({
   deltaLabel = 'vs last month',
   upIsGood = true,
   isLoading,
+  sparkline,
 }: KpiCardProps) {
   const styles = ACCENT_STYLES[accent];
   const isPositive = (delta ?? 0) >= 0;
@@ -70,21 +94,28 @@ export function KpiCard({
         )}
       </div>
 
-      {delta !== undefined && !isLoading && (
-        <div className="relative mt-3 flex items-center gap-1.5">
-          <span
-            className={cn(
-              'flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-xs font-semibold',
-              isGoodDirection ? 'bg-status-good/10 text-status-good' : 'bg-status-critical/10 text-status-critical'
-            )}
-          >
-            {isPositive ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
-            {isPositive ? '+' : ''}
-            {delta}%
-          </span>
-          <span className="text-xs text-muted-foreground">{deltaLabel}</span>
-        </div>
-      )}
+      <div className="relative mt-3 flex items-end justify-between gap-2">
+        {delta !== undefined && !isLoading ? (
+          <div className="flex items-center gap-1.5">
+            <span
+              className={cn(
+                'flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-xs font-semibold',
+                isGoodDirection ? 'bg-status-good/10 text-status-good' : 'bg-status-critical/10 text-status-critical'
+              )}
+            >
+              {isPositive ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
+              {isPositive ? '+' : ''}
+              {delta}%
+            </span>
+            <span className="text-xs text-muted-foreground">{deltaLabel}</span>
+          </div>
+        ) : (
+          <span />
+        )}
+        {sparkline && sparkline.length > 1 && !isLoading && (
+          <Sparkline values={sparkline} color={`hsl(var(--${accent}))`} />
+        )}
+      </div>
     </div>
   );
 }

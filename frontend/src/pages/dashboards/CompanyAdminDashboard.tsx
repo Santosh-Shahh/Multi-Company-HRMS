@@ -6,7 +6,7 @@ import {
   ATTENDANCE_TREND, HIRING_FUNNEL, PENDING_APPROVALS,
   NEW_HIRES, UPCOMING_BIRTHDAYS, WORK_ANNIVERSARIES,
   MOCK_COMPANIES, RECENT_ACTIVITY, UPCOMING_INTERVIEWS,
-  DEPARTMENT_DISTRIBUTION, HIRING_GROWTH,
+  DEPARTMENT_DISTRIBUTION, DEPARTMENT_HEALTH, HIRING_GROWTH,
 } from '@/lib/mockData';
 import { KpiCard } from '@/components/KpiCard';
 import { ChartCard } from '@/components/ChartCard';
@@ -20,10 +20,14 @@ import { NewHires } from '@/components/widgets/NewHires';
 import { UpcomingBirthdays } from '@/components/widgets/UpcomingBirthdays';
 import { WorkAnniversaries } from '@/components/widgets/WorkAnniversaries';
 import { UpcomingInterviews } from '@/components/widgets/UpcomingInterviews';
+import { DepartmentOverview } from '@/components/widgets/DepartmentOverview';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/store/auth';
 import { formatCurrencyCompact } from '@/lib/format';
+
+const ATTENDANCE_SPARK = ATTENDANCE_TREND.map((p) => p.value);
+const HIRING_SPARK = HIRING_GROWTH.map((p) => p.value);
 
 export function CompanyAdminDashboard() {
   const { user } = useAuth();
@@ -74,11 +78,11 @@ export function CompanyAdminDashboard() {
       {/* ── HR KPI Row (6 cards) ────────────────────────────────── */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
         <KpiCard label="Total Employees" value={company.employees} icon={Users} accent="series-1" delta={company.growthPct} deltaLabel="this quarter" />
-        <KpiCard label="Present Today" value={presentToday} icon={UserCheck} accent="series-3" delta={1.2} deltaLabel={`${company.attendancePct.toFixed(1)}% rate`} />
+        <KpiCard label="Present Today" value={presentToday} icon={UserCheck} accent="series-3" delta={1.2} deltaLabel={`${company.attendancePct.toFixed(1)}% rate`} sparkline={ATTENDANCE_SPARK} />
         <KpiCard label="On Leave Today" value={onLeaveToday} icon={CalendarDays} accent="series-4" delta={-0.8} upIsGood={false} deltaLabel="vs yesterday" />
         <KpiCard label="Open Positions" value={company.openPositions} icon={UserSearch} accent="series-5" delta={14.0} deltaLabel="new this month" />
         <KpiCard label="Monthly Payroll" value={formatCurrencyCompact(company.monthlyPayroll)} icon={Wallet} accent="series-2" delta={4.2} deltaLabel="August 2026" />
-        <KpiCard label="New Hires (Aug)" value={NEW_HIRES.length} icon={UserPlus} accent="series-6" delta={22.4} deltaLabel="vs last month" />
+        <KpiCard label="New Hires (Aug)" value={NEW_HIRES.length} icon={UserPlus} accent="series-6" delta={22.4} deltaLabel="vs last month" sparkline={HIRING_SPARK} />
       </div>
 
       {/* ── Analytics Grid ──────────────────────────────────────── */}
@@ -124,14 +128,26 @@ export function CompanyAdminDashboard() {
           <PendingApprovals items={PENDING_APPROVALS} />
         </div>
 
-        {/* Upcoming Interviews */}
+        {/* Department Overview */}
         <div className="rounded-2xl border border-border bg-card p-6 shadow-elevation-low">
           <div className="mb-4">
-            <h2 className="text-base font-semibold text-foreground">Scheduled Interviews</h2>
-            <p className="text-xs text-muted-foreground">Today & tomorrow's interview slots</p>
+            <h2 className="text-base font-semibold text-foreground">Department Overview</h2>
+            <p className="text-xs text-muted-foreground">Headcount, attendance, and open roles by department.</p>
           </div>
-          <UpcomingInterviews interviews={UPCOMING_INTERVIEWS} />
+          <DepartmentOverview departments={DEPARTMENT_HEALTH} />
         </div>
+      </div>
+
+      {/* ── Upcoming Interviews ─────────────────────────────────── */}
+      <div className="rounded-2xl border border-border bg-card p-6 shadow-elevation-low">
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <h2 className="text-base font-semibold text-foreground">Scheduled Interviews</h2>
+            <p className="text-xs text-muted-foreground">Today &amp; tomorrow's interview slots across the hiring pipeline.</p>
+          </div>
+          <Badge variant="outline" className="text-[11px]">{UPCOMING_INTERVIEWS.length} scheduled</Badge>
+        </div>
+        <UpcomingInterviews interviews={UPCOMING_INTERVIEWS} />
       </div>
 
       {/* ── Team Engagement ─────────────────────────────────────── */}

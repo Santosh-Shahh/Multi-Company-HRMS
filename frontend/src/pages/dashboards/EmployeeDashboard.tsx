@@ -151,6 +151,29 @@ export function EmployeeDashboard() {
               Clocked in at {clockInTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
             </p>
           )}
+          <div className="mt-3 flex items-end gap-1.5 border-t border-border pt-3">
+            {(() => {
+              const last5 = MY_ATTENDANCE_TREND.slice(-5);
+              const min = Math.min(...last5.map((d) => d.value));
+              const max = Math.max(...last5.map((d) => d.value));
+              const span = max - min || 1;
+              // Floor at 25% so even the lowest day still reads as a visible bar, not a sliver.
+              return last5.map((day) => {
+                const pct = 25 + ((day.value - min) / span) * 75;
+                return (
+                  <div key={day.label} className="flex flex-1 flex-col items-center gap-1">
+                    <div className="flex h-10 w-full items-end overflow-hidden rounded-md bg-muted" title={`${day.value.toFixed(1)}h`}>
+                      <div
+                        className="w-full rounded-md bg-series-3 transition-all"
+                        style={{ height: `${pct}%` }}
+                      />
+                    </div>
+                    <span className="text-[10px] text-muted-foreground">{day.label.split(' ')[1]}</span>
+                  </div>
+                );
+              });
+            })()}
+          </div>
         </div>
 
         {/* Leave Balance */}
