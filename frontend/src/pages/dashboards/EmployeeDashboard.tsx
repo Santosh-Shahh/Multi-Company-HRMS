@@ -15,6 +15,7 @@ import {
 } from '@/lib/mockData';
 import { useAuth } from '@/store/auth';
 import { cn } from '@/lib/utils';
+import { formatCurrency } from '@/lib/format';
 
 type ClockState = 'out' | 'in' | 'break';
 
@@ -27,10 +28,13 @@ const QUICK_ACTIONS = [
   { label: 'Company Updates', icon: Bell, color: 'bg-series-5/10 text-series-5', route: '/dashboard' },
 ];
 
+/** Matches Priya Sharma's ₹1,45,000/mo base salary in MOCK_EMPLOYEES — this dashboard is her persona. */
+const MY_MONTHLY_SALARY = 145000;
+
 const RECENT_PAYSLIPS = [
-  { month: 'July 2026', amount: '$9,800', status: 'Credited', date: 'Jul 31' },
-  { month: 'June 2026', amount: '$9,800', status: 'Credited', date: 'Jun 30' },
-  { month: 'May 2026', amount: '$9,450', status: 'Credited', date: 'May 31' },
+  { month: 'July 2026', amount: MY_MONTHLY_SALARY, status: 'Credited', date: 'Jul 31' },
+  { month: 'June 2026', amount: MY_MONTHLY_SALARY, status: 'Credited', date: 'Jun 30' },
+  { month: 'May 2026', amount: MY_MONTHLY_SALARY - 3500, status: 'Credited', date: 'May 31' },
 ];
 
 export function EmployeeDashboard() {
@@ -193,7 +197,7 @@ export function EmployeeDashboard() {
         <div className="rounded-2xl border border-border bg-card p-5 shadow-elevation-low hover:-translate-y-0.5 hover:shadow-elevation-medium transition-all duration-200">
           <p className="text-sm font-medium text-muted-foreground">Next Salary</p>
           <div className="mt-2">
-            <span className="text-3xl font-bold text-foreground">$9,800</span>
+            <span className="text-3xl font-bold text-foreground">{formatCurrency(MY_MONTHLY_SALARY)}</span>
           </div>
           <div className="mt-2 flex items-center gap-1.5">
             <CheckCircle2 className="h-3.5 w-3.5 text-status-good" />
@@ -268,7 +272,7 @@ export function EmployeeDashboard() {
                   <p className="text-xs text-muted-foreground">{p.date}</p>
                 </div>
                 <div className="flex flex-col items-end gap-1">
-                  <span className="text-sm font-semibold text-foreground tabular-nums">{p.amount}</span>
+                  <span className="text-sm font-semibold text-foreground tabular-nums">{formatCurrency(p.amount)}</span>
                   <Badge variant="success" className="text-[10px]">{p.status}</Badge>
                 </div>
               </div>

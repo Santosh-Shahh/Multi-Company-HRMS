@@ -119,11 +119,11 @@ export function SuperAdminDashboard() {
           </ChartCard>
 
           <div className="lg:col-span-2">
-            <ChartCard title="Monthly Payroll by Company" subtitle="August 2026 disbursements (in $K)">
+            <ChartCard title="Monthly Payroll by Company" subtitle="August 2026 disbursements (in ₹ lakh)">
               <BarChart
                 data={PAYROLL_BY_COMPANY}
                 seriesColor="hsl(var(--series-2))"
-                formatValue={(v) => `$${v.toFixed(0)}K`}
+                formatValue={(v) => `₹${v.toFixed(0)}L`}
               />
             </ChartCard>
           </div>

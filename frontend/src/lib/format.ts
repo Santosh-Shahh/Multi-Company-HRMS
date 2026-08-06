@@ -33,7 +33,7 @@ export const formatCurrency = (value: string | number | null | undefined): strin
   });
 };
 
-/** Compact currency for dense table/card contexts, e.g. "₹6.9L", "₹1.2Cr" (lakh/crore, via en-IN). */
+/** Compact currency for dense table/card contexts — Indian notation, e.g. "₹6.9L", "₹1.2Cr". */
 export const formatCurrencyCompact = (value: number): string =>
   value.toLocaleString('en-IN', {
     style: 'currency',

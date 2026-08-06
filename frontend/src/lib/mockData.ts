@@ -33,56 +33,56 @@ export const MOCK_COMPANIES: MockCompany[] = [
   {
     id: 'swiftdesk', name: 'SwiftDesk', domain: 'swiftdesk.io', employees: 268, hrUsers: 5,
     logoInitials: 'SD', logoAccent: 'series-1',
-    attendancePct: 96.8, monthlyPayroll: 2014000, openPositions: 14, departmentCount: 9,
+    attendancePct: 96.8, monthlyPayroll: 25460000, openPositions: 14, departmentCount: 9,
     growthPct: 22.4, retentionPct: 94.2, status: 'ACTIVE', industry: 'SaaS / Software',
     onboardedDate: 'Jan 12, 2024', healthScore: 94, plan: 'Enterprise',
   },
   {
     id: 'technova', name: 'TechNova', domain: 'technova.ai', employees: 193, hrUsers: 3,
     logoInitials: 'TN', logoAccent: 'series-2',
-    attendancePct: 94.3, monthlyPayroll: 1471000, openPositions: 9, departmentCount: 7,
+    attendancePct: 94.3, monthlyPayroll: 17370000, openPositions: 9, departmentCount: 7,
     growthPct: 14.7, retentionPct: 91.6, status: 'ACTIVE', industry: 'AI / Machine Learning',
     onboardedDate: 'Mar 5, 2024', healthScore: 88, plan: 'Enterprise',
   },
   {
     id: 'cloudworks', name: 'CloudWorks', domain: 'cloudworks.dev', employees: 146, hrUsers: 3,
     logoInitials: 'CW', logoAccent: 'series-3',
-    attendancePct: 95.1, monthlyPayroll: 1067000, openPositions: 7, departmentCount: 6,
+    attendancePct: 95.1, monthlyPayroll: 13432000, openPositions: 7, departmentCount: 6,
     growthPct: 8.9, retentionPct: 93.0, status: 'ACTIVE', industry: 'Cloud Infrastructure',
     onboardedDate: 'Feb 18, 2024', healthScore: 91, plan: 'Growth',
   },
   {
     id: 'fincore', name: 'FinCore', domain: 'fincore.io', employees: 104, hrUsers: 2,
     logoInitials: 'FC', logoAccent: 'series-4',
-    attendancePct: 97.2, monthlyPayroll: 937000, openPositions: 3, departmentCount: 5,
+    attendancePct: 97.2, monthlyPayroll: 9152000, openPositions: 3, departmentCount: 5,
     growthPct: 5.3, retentionPct: 96.8, status: 'ACTIVE', industry: 'Fintech',
     onboardedDate: 'Apr 2, 2024', healthScore: 96, plan: 'Growth',
   },
   {
     id: 'healthsync', name: 'HealthSync', domain: 'healthsync.care', employees: 124, hrUsers: 2,
     logoInitials: 'HS', logoAccent: 'series-5',
-    attendancePct: 93.6, monthlyPayroll: 799000, openPositions: 5, departmentCount: 6,
+    attendancePct: 93.6, monthlyPayroll: 9300000, openPositions: 5, departmentCount: 6,
     growthPct: -2.1, retentionPct: 89.4, status: 'AT_RISK', industry: 'HealthTech',
     onboardedDate: 'May 14, 2024', healthScore: 71, plan: 'Growth',
   },
   {
     id: 'huntdigital', name: 'Hunt Digital', domain: 'huntdigital.co', employees: 97, hrUsers: 2,
     logoInitials: 'HD', logoAccent: 'series-7',
-    attendancePct: 91.4, monthlyPayroll: 531000, openPositions: 4, departmentCount: 5,
+    attendancePct: 91.4, monthlyPayroll: 5626000, openPositions: 4, departmentCount: 5,
     growthPct: 3.6, retentionPct: 88.2, status: 'ACTIVE', industry: 'Digital Marketing',
     onboardedDate: 'Jun 8, 2024', healthScore: 82, plan: 'Starter',
   },
   {
     id: 'novasystems', name: 'Nova Systems', domain: 'novasystems.tech', employees: 81, hrUsers: 1,
     logoInitials: 'NS', logoAccent: 'series-2',
-    attendancePct: 94.9, monthlyPayroll: 447000, openPositions: 3, departmentCount: 4,
+    attendancePct: 94.9, monthlyPayroll: 5022000, openPositions: 3, departmentCount: 4,
     growthPct: 11.2, retentionPct: 92.1, status: 'ONBOARDING', industry: 'IT Services',
     onboardedDate: 'Jul 22, 2026', healthScore: 79, plan: 'Starter',
   },
   {
     id: 'apex', name: 'Apex Solutions', domain: 'apexsolutions.com', employees: 71, hrUsers: 1,
     logoInitials: 'AS', logoAccent: 'series-3',
-    attendancePct: 95.8, monthlyPayroll: 351000, openPositions: 2, departmentCount: 4,
+    attendancePct: 95.8, monthlyPayroll: 4615000, openPositions: 2, departmentCount: 4,
     growthPct: 7.8, retentionPct: 90.7, status: 'ACTIVE', industry: 'Consulting',
     onboardedDate: 'Aug 1, 2026', healthScore: 85, plan: 'Starter',
   },
@@ -150,9 +150,10 @@ export const HIRING_GROWTH: TrendPoint[] = [
 
 export interface BarDataPoint { label: string; value: number; color?: string; }
 
+/** Value is in lakhs (₹1,00,000) — the natural unit for Indian payroll figures at this scale. */
 export const PAYROLL_BY_COMPANY: BarDataPoint[] = MOCK_COMPANIES
   .sort((a, b) => b.monthlyPayroll - a.monthlyPayroll)
-  .map(c => ({ label: c.name.split(' ')[0]!, value: c.monthlyPayroll / 1000 }));
+  .map(c => ({ label: c.name.split(' ')[0]!, value: c.monthlyPayroll / 100000 }));
 
 export const HEADCOUNT_BY_COMPANY: BarDataPoint[] = MOCK_COMPANIES
   .sort((a, b) => b.employees - a.employees)
@@ -400,7 +401,7 @@ export const RECENT_ACTIVITY: ActivityItem[] = [
   { id: 'a7', actor: 'System', action: 'processed exit for', target: 'James Holden (Resigned)', company: 'HealthSync', timestamp: 'Yesterday', kind: 'exit' },
   { id: 'a8', actor: 'Super Admin', action: 'onboarded new company', target: 'Apex Solutions (Consulting)', company: 'Platform', timestamp: '2 days ago', kind: 'company' },
   { id: 'a9', actor: 'System', action: 'processed payroll for', target: 'FinCore · 96 employees', company: 'FinCore', timestamp: '2 days ago', kind: 'payroll' },
-  { id: 'a10', actor: 'Wanjiru Kamau', action: 'hit quota for', target: 'Q3 Sales Target ($480K)', company: 'SwiftDesk', timestamp: '2 days ago', kind: 'hire' },
+  { id: 'a10', actor: 'Wanjiru Kamau', action: 'hit quota for', target: 'Q3 Sales Target (₹4.1Cr)', company: 'SwiftDesk', timestamp: '2 days ago', kind: 'hire' },
   { id: 'a11', actor: 'Kenji Watanabe', action: 'submitted leave request for', target: 'Aug 12 (Casual)', company: 'FinCore', timestamp: '3 days ago', kind: 'leave' },
   { id: 'a12', actor: 'Super Admin', action: 'onboarded new company', target: 'Nova Systems (IT Services)', company: 'Platform', timestamp: '4 days ago', kind: 'company' },
 ];

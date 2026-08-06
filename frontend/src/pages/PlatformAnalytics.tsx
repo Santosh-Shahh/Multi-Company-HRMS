@@ -91,8 +91,8 @@ export default function PlatformAnalytics() {
             <KpiCard label="Employees paid" value={PAYROLL_SNAPSHOT.headcountPaid.toLocaleString()} icon={Users} accent="series-2" delta={8.4} />
             <KpiCard label="Highest payroll tenant" value={MOCK_COMPANIES.reduce((a, b) => a.monthlyPayroll > b.monthlyPayroll ? a : b).name} icon={TrendingUp} accent="series-7" delta={0} deltaLabel="this month" />
           </div>
-          <ChartCard title="Monthly payroll by company" subtitle="In thousands (USD), highest to lowest">
-            <BarChart data={PAYROLL_BY_COMPANY} seriesColor="hsl(var(--series-2))" formatValue={(v) => `$${v.toFixed(0)}K`} />
+          <ChartCard title="Monthly payroll by company" subtitle="In ₹ lakh, highest to lowest">
+            <BarChart data={PAYROLL_BY_COMPANY} seriesColor="hsl(var(--series-2))" formatValue={(v) => `₹${v.toFixed(0)}L`} />
           </ChartCard>
           <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-elevation-low">
             <div className="p-5 pb-0">

@@ -24,11 +24,12 @@ export default function MyPayslips() {
       <div className="rounded-2xl border border-border bg-card p-6 shadow-elevation-low space-y-4">
         <h3 className="text-base font-semibold text-foreground">Monthly Salary Statements</h3>
         <div className="space-y-3">
+          {/* Matches Priya Sharma's ₹1,45,000/mo base in MOCK_EMPLOYEES. Deductions ≈ PF (12%) + professional tax + TDS. */}
           {[
-            { period: 'August 2026', gross: 8000, deductions: 1333.33, net: 6666.67, status: 'PROCESSED' },
-            { period: 'July 2026', gross: 8000, deductions: 1333.33, net: 6666.67, status: 'PAID' },
-            { period: 'June 2026', gross: 8000, deductions: 1333.33, net: 6666.67, status: 'PAID' },
-            { period: 'May 2026', gross: 8000, deductions: 1333.33, net: 6666.67, status: 'PAID' },
+            { period: 'August 2026', gross: 145000, deductions: 19850, net: 125150, status: 'PROCESSED' },
+            { period: 'July 2026', gross: 145000, deductions: 19850, net: 125150, status: 'PAID' },
+            { period: 'June 2026', gross: 145000, deductions: 19850, net: 125150, status: 'PAID' },
+            { period: 'May 2026', gross: 141500, deductions: 19270, net: 122230, status: 'PAID' },
           ].map((item, idx) => (
             <div key={idx} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl border border-border bg-muted/20 gap-4">
               <div className="flex items-center gap-3">
