@@ -18,23 +18,26 @@ export const formatTime = (value: string | null | undefined): string => {
   });
 };
 
-/** Prisma Decimal fields arrive as strings to preserve precision. */
+/**
+ * Prisma Decimal fields arrive as strings to preserve precision.
+ * Uses en-IN locale for Indian digit grouping (₹12,34,567, not ₹1,234,567).
+ */
 export const formatCurrency = (value: string | number | null | undefined): string => {
   if (value === null || value === undefined) return '—';
   const amount = typeof value === 'string' ? parseFloat(value) : value;
   if (Number.isNaN(amount)) return '—';
-  return amount.toLocaleString(undefined, {
+  return amount.toLocaleString('en-IN', {
     style: 'currency',
-    currency: 'USD',
-    maximumFractionDigits: 2,
+    currency: 'INR',
+    maximumFractionDigits: 0,
   });
 };
 
-/** Compact currency for dense table/card contexts, e.g. "$687K", "$3.8M". */
+/** Compact currency for dense table/card contexts, e.g. "₹6.9L", "₹1.2Cr" (lakh/crore, via en-IN). */
 export const formatCurrencyCompact = (value: number): string =>
-  value.toLocaleString(undefined, {
+  value.toLocaleString('en-IN', {
     style: 'currency',
-    currency: 'USD',
+    currency: 'INR',
     notation: 'compact',
     maximumFractionDigits: 1,
   });

@@ -235,27 +235,34 @@ export interface MockEmployee {
   status: 'ACTIVE' | 'ON_LEAVE' | 'PROBATION';
 }
 
+/**
+ * Salaries are realistic Indian monthly gross figures (INR), hand-mapped per
+ * role/seniority rather than a flat USD→INR multiply — e.g. a Senior SWE at
+ * an Indian SaaS company realistically earns ~₹1.1–1.6L/mo, not a re-labeled
+ * $9,800. Company-wide `monthlyPayroll` totals below are derived from these
+ * per-head bands, not backed out from a currency conversion.
+ */
 export const MOCK_EMPLOYEES: MockEmployee[] = [
-  { id: 'e1', name: 'Priya Sharma', initials: 'PS', role: 'Senior Software Engineer', department: 'Engineering', company: 'SwiftDesk', email: 'priya.sharma@swiftdesk.io', salary: 9800, joinDate: 'Mar 15, 2022', status: 'ACTIVE' },
-  { id: 'e2', name: 'Marcus Webb', initials: 'MW', role: 'Product Manager', department: 'Product', company: 'SwiftDesk', email: 'marcus.webb@swiftdesk.io', salary: 10200, joinDate: 'Sep 1, 2021', status: 'ON_LEAVE' },
-  { id: 'e3', name: 'Elena Popescu', initials: 'EP', role: 'Product Designer', department: 'Product', company: 'SwiftDesk', email: 'elena.p@swiftdesk.io', salary: 8700, joinDate: 'Aug 4, 2026', status: 'PROBATION' },
-  { id: 'e4', name: 'Rajesh Iyer', initials: 'RI', role: 'Backend Engineer', department: 'Engineering', company: 'TechNova', email: 'rajesh.iyer@technova.ai', salary: 9100, joinDate: 'Aug 1, 2026', status: 'PROBATION' },
-  { id: 'e5', name: 'Chloe Bergström', initials: 'CB', role: 'Talent Partner', department: 'HR', company: 'HealthSync', email: 'chloe.b@healthsync.care', salary: 7400, joinDate: 'Jul 28, 2026', status: 'ACTIVE' },
-  { id: 'e6', name: 'Diego Alves', initials: 'DA', role: 'Sales Manager', department: 'Sales', company: 'SwiftDesk', email: 'diego.alves@swiftdesk.io', salary: 8900, joinDate: 'Jul 25, 2026', status: 'ACTIVE' },
-  { id: 'e7', name: 'Aisha Khan', initials: 'AK', role: 'Senior Engineer', department: 'Engineering', company: 'CloudWorks', email: 'aisha.khan@cloudworks.dev', salary: 9600, joinDate: 'Jun 3, 2022', status: 'ACTIVE' },
-  { id: 'e8', name: 'Kenji Watanabe', initials: 'KW', role: 'Finance Analyst', department: 'Finance', company: 'FinCore', email: 'kenji.w@fincore.io', salary: 8100, joinDate: 'Feb 14, 2023', status: 'ACTIVE' },
-  { id: 'e9', name: 'Sofia Reyes', initials: 'SR', role: 'Marketing Lead', department: 'Marketing', company: 'Hunt Digital', email: 'sofia.r@huntdigital.co', salary: 7600, joinDate: 'Nov 1, 2022', status: 'ON_LEAVE' },
-  { id: 'e10', name: 'Nadia Rahman', initials: 'NR', role: 'Customer Success Manager', department: 'Customer Support', company: 'SwiftDesk', email: 'nadia.r@swiftdesk.io', salary: 7800, joinDate: 'Apr 20, 2023', status: 'ACTIVE' },
-  { id: 'e11', name: 'Liam O\'Brien', initials: 'LO', role: 'DevOps Engineer', department: 'Engineering', company: 'CloudWorks', email: 'liam.obrien@cloudworks.dev', salary: 9400, joinDate: 'Jan 8, 2023', status: 'ACTIVE' },
-  { id: 'e12', name: 'Fatima Al-Sayed', initials: 'FA', role: 'HR Manager', department: 'HR', company: 'SwiftDesk', email: 'fatima.a@swiftdesk.io', salary: 8600, joinDate: 'Jul 15, 2021', status: 'ACTIVE' },
-  { id: 'e13', name: 'Lucas Bianchi', initials: 'LB', role: 'Operations Manager', department: 'Operations', company: 'TechNova', email: 'lucas.b@technova.ai', salary: 8300, joinDate: 'May 2, 2022', status: 'ACTIVE' },
-  { id: 'e14', name: 'Yuki Tanaka', initials: 'YT', role: 'QA Lead', department: 'Engineering', company: 'SwiftDesk', email: 'yuki.t@swiftdesk.io', salary: 8500, joinDate: 'Sep 10, 2022', status: 'ACTIVE' },
-  { id: 'e15', name: 'Daniel Ferreira', initials: 'DF', role: 'Recruiter', department: 'HR', company: 'TechNova', email: 'daniel.f@technova.ai', salary: 7200, joinDate: 'Mar 22, 2023', status: 'ACTIVE' },
-  { id: 'e16', name: 'Amara Chukwu', initials: 'AC', role: 'Data Scientist', department: 'Engineering', company: 'FinCore', email: 'amara.c@fincore.io', salary: 10400, joinDate: 'Aug 16, 2021', status: 'ACTIVE' },
-  { id: 'e17', name: 'Wanjiru Kamau', initials: 'WK', role: 'Sales Executive', department: 'Sales', company: 'SwiftDesk', email: 'wanjiru.k@swiftdesk.io', salary: 7900, joinDate: 'Dec 5, 2022', status: 'ACTIVE' },
-  { id: 'e18', name: 'Owen Fitzgerald', initials: 'OF', role: 'Platform Engineer', department: 'Engineering', company: 'HealthSync', email: 'owen.f@healthsync.care', salary: 9200, joinDate: 'Feb 28, 2022', status: 'ACTIVE' },
-  { id: 'e19', name: 'Meera Patel', initials: 'MP', role: 'Content Strategist', department: 'Marketing', company: 'Hunt Digital', email: 'meera.p@huntdigital.co', salary: 6900, joinDate: 'Jul 4, 2023', status: 'ACTIVE' },
-  { id: 'e20', name: 'Tom Bakker', initials: 'TB', role: 'Engineering Manager', department: 'Engineering', company: 'CloudWorks', email: 'tom.bakker@cloudworks.dev', salary: 12000, joinDate: 'Jun 1, 2021', status: 'ACTIVE' },
+  { id: 'e1', name: 'Priya Sharma', initials: 'PS', role: 'Senior Software Engineer', department: 'Engineering', company: 'SwiftDesk', email: 'priya.sharma@swiftdesk.io', salary: 145000, joinDate: 'Mar 15, 2022', status: 'ACTIVE' },
+  { id: 'e2', name: 'Marcus Webb', initials: 'MW', role: 'Product Manager', department: 'Product', company: 'SwiftDesk', email: 'marcus.webb@swiftdesk.io', salary: 165000, joinDate: 'Sep 1, 2021', status: 'ON_LEAVE' },
+  { id: 'e3', name: 'Elena Popescu', initials: 'EP', role: 'Product Designer', department: 'Product', company: 'SwiftDesk', email: 'elena.p@swiftdesk.io', salary: 95000, joinDate: 'Aug 4, 2026', status: 'PROBATION' },
+  { id: 'e4', name: 'Rajesh Iyer', initials: 'RI', role: 'Backend Engineer', department: 'Engineering', company: 'TechNova', email: 'rajesh.iyer@technova.ai', salary: 92000, joinDate: 'Aug 1, 2026', status: 'PROBATION' },
+  { id: 'e5', name: 'Chloe Bergström', initials: 'CB', role: 'Talent Partner', department: 'HR', company: 'HealthSync', email: 'chloe.b@healthsync.care', salary: 68000, joinDate: 'Jul 28, 2026', status: 'ACTIVE' },
+  { id: 'e6', name: 'Diego Alves', initials: 'DA', role: 'Sales Manager', department: 'Sales', company: 'SwiftDesk', email: 'diego.alves@swiftdesk.io', salary: 110000, joinDate: 'Jul 25, 2026', status: 'ACTIVE' },
+  { id: 'e7', name: 'Aisha Khan', initials: 'AK', role: 'Senior Engineer', department: 'Engineering', company: 'CloudWorks', email: 'aisha.khan@cloudworks.dev', salary: 138000, joinDate: 'Jun 3, 2022', status: 'ACTIVE' },
+  { id: 'e8', name: 'Kenji Watanabe', initials: 'KW', role: 'Finance Analyst', department: 'Finance', company: 'FinCore', email: 'kenji.w@fincore.io', salary: 72000, joinDate: 'Feb 14, 2023', status: 'ACTIVE' },
+  { id: 'e9', name: 'Sofia Reyes', initials: 'SR', role: 'Marketing Lead', department: 'Marketing', company: 'Hunt Digital', email: 'sofia.r@huntdigital.co', salary: 105000, joinDate: 'Nov 1, 2022', status: 'ON_LEAVE' },
+  { id: 'e10', name: 'Nadia Rahman', initials: 'NR', role: 'Customer Success Manager', department: 'Customer Support', company: 'SwiftDesk', email: 'nadia.r@swiftdesk.io', salary: 82000, joinDate: 'Apr 20, 2023', status: 'ACTIVE' },
+  { id: 'e11', name: 'Liam O\'Brien', initials: 'LO', role: 'DevOps Engineer', department: 'Engineering', company: 'CloudWorks', email: 'liam.obrien@cloudworks.dev', salary: 102000, joinDate: 'Jan 8, 2023', status: 'ACTIVE' },
+  { id: 'e12', name: 'Fatima Al-Sayed', initials: 'FA', role: 'HR Manager', department: 'HR', company: 'SwiftDesk', email: 'fatima.a@swiftdesk.io', salary: 115000, joinDate: 'Jul 15, 2021', status: 'ACTIVE' },
+  { id: 'e13', name: 'Lucas Bianchi', initials: 'LB', role: 'Operations Manager', department: 'Operations', company: 'TechNova', email: 'lucas.b@technova.ai', salary: 108000, joinDate: 'May 2, 2022', status: 'ACTIVE' },
+  { id: 'e14', name: 'Yuki Tanaka', initials: 'YT', role: 'QA Lead', department: 'Engineering', company: 'SwiftDesk', email: 'yuki.t@swiftdesk.io', salary: 98000, joinDate: 'Sep 10, 2022', status: 'ACTIVE' },
+  { id: 'e15', name: 'Daniel Ferreira', initials: 'DF', role: 'Recruiter', department: 'HR', company: 'TechNova', email: 'daniel.f@technova.ai', salary: 62000, joinDate: 'Mar 22, 2023', status: 'ACTIVE' },
+  { id: 'e16', name: 'Amara Chukwu', initials: 'AC', role: 'Data Scientist', department: 'Engineering', company: 'FinCore', email: 'amara.c@fincore.io', salary: 152000, joinDate: 'Aug 16, 2021', status: 'ACTIVE' },
+  { id: 'e17', name: 'Wanjiru Kamau', initials: 'WK', role: 'Sales Executive', department: 'Sales', company: 'SwiftDesk', email: 'wanjiru.k@swiftdesk.io', salary: 52000, joinDate: 'Dec 5, 2022', status: 'ACTIVE' },
+  { id: 'e18', name: 'Owen Fitzgerald', initials: 'OF', role: 'Platform Engineer', department: 'Engineering', company: 'HealthSync', email: 'owen.f@healthsync.care', salary: 118000, joinDate: 'Feb 28, 2022', status: 'ACTIVE' },
+  { id: 'e19', name: 'Meera Patel', initials: 'MP', role: 'Content Strategist', department: 'Marketing', company: 'Hunt Digital', email: 'meera.p@huntdigital.co', salary: 58000, joinDate: 'Jul 4, 2023', status: 'ACTIVE' },
+  { id: 'e20', name: 'Tom Bakker', initials: 'TB', role: 'Engineering Manager', department: 'Engineering', company: 'CloudWorks', email: 'tom.bakker@cloudworks.dev', salary: 225000, joinDate: 'Jun 1, 2021', status: 'ACTIVE' },
 ];
 
 // ─── Leave Requests ───────────────────────────────────────────────────────────
