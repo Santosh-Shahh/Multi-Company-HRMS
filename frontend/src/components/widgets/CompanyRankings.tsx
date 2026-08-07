@@ -1,7 +1,6 @@
 import { MOCK_COMPANIES } from '@/lib/mockData';
 import { Badge } from '@/components/ui/badge';
 import { ProgressRing } from '@/components/ProgressRing';
-import { ArrowUpRight, ArrowDownRight, Award } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export function CompanyRankings() {

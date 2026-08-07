@@ -2,11 +2,10 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Search, Building2, Users, FileText, CreditCard, CalendarDays,
-  Settings, UserPlus, ShieldAlert, Sparkles, Command, X, ArrowRight,
+  Settings, ShieldAlert, Sparkles, X, ArrowRight,
   TrendingUp, Network, UserSearch, FolderCheck,
 } from 'lucide-react';
 import { MOCK_COMPANIES, MOCK_EMPLOYEES } from '@/lib/mockData';
-import { cn } from '@/lib/utils';
 
 interface CommandItem {
   id: string;

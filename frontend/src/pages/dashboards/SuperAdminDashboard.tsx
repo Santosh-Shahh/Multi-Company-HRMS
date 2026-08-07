@@ -1,7 +1,7 @@
 import {
   Building2, Users, Wallet, Activity, ShieldCheck,
-  Download, Plus, TrendingUp, ArrowUpRight, MoreHorizontal,
-  Zap, Globe, Award, AlertTriangle, CheckCircle2, Search, ExternalLink
+  Download, Plus, ArrowUpRight,
+  Globe, Award, AlertTriangle, CheckCircle2, ExternalLink
 } from 'lucide-react';
 import {
   MOCK_COMPANIES, TOTAL_MOCK_EMPLOYEES, ACTIVE_COMPANIES,

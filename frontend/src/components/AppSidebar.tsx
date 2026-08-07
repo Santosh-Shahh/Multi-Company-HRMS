@@ -4,7 +4,7 @@ import {
   Building2, Users, FileText, CreditCard, Settings,
   ShieldAlert, LayoutDashboard, ChevronLeft, ChevronRight,
   TrendingUp, CalendarDays, UserSearch, Network, FolderCheck,
-  Zap, Sparkles, User, FileSpreadsheet, Lock, HelpCircle
+  User,
 } from 'lucide-react';
 import { useAuth } from '@/store/auth';
 import { cn } from '@/lib/utils';

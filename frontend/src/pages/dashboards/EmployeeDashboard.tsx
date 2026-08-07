@@ -1,321 +1,320 @@
 import { useState, useEffect } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  Clock, Calendar, FileText, Download, CheckCircle2,
-  Play, Square, Coffee, Sparkles, Bell, Gift, ChevronRight,
+  LogIn, LogOut, Calendar, Wallet, FileText,
+  Bell, Gift, TrendingUp,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { api } from '@/lib/api';
+import { useAuth } from '@/store/auth';
+import { formatCurrency } from '@/lib/format';
+import {
+  MOCK_ANNOUNCEMENTS, MOCK_HOLIDAYS, MY_ATTENDANCE_TREND,
+} from '@/lib/mockData';
+import { KpiCard } from '@/components/KpiCard';
 import { ChartCard } from '@/components/ChartCard';
 import { AreaTrendChart } from '@/components/charts/AreaTrendChart';
-import { DonutChart } from '@/components/charts/DonutChart';
 import { ProgressRing } from '@/components/ProgressRing';
-import { HolidayCalendar } from '@/components/widgets/HolidayCalendar';
-import {
-  MY_ATTENDANCE_TREND, MY_LEAVE_USAGE,
-  MOCK_ANNOUNCEMENTS, MOCK_HOLIDAYS,
-} from '@/lib/mockData';
-import { useAuth } from '@/store/auth';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { formatCurrency } from '@/lib/format';
 
-type ClockState = 'out' | 'in' | 'break';
-
-const QUICK_ACTIONS = [
-  { label: 'Apply Leave', icon: Calendar, color: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20' },
-  { label: 'Download Payslip', icon: Download, color: 'bg-blue-500/10 text-blue-600 border-blue-500/20' },
-  { label: 'My Attendance', icon: Clock, color: 'bg-amber-500/10 text-amber-600 border-amber-500/20' },
-  { label: 'My Documents', icon: FileText, color: 'bg-purple-500/10 text-purple-600 border-purple-500/20' },
-  { label: 'Holidays', icon: Gift, color: 'bg-pink-500/10 text-pink-600 border-pink-500/20' },
-  { label: 'Announcements', icon: Bell, color: 'bg-indigo-500/10 text-indigo-600 border-indigo-500/20' },
-];
-
-const MY_MONTHLY_SALARY = 145000;
-
-const RECENT_PAYSLIPS = [
-  { month: 'July 2026', amount: MY_MONTHLY_SALARY, status: 'Paid', date: 'Jul 31, 2026' },
-  { month: 'June 2026', amount: MY_MONTHLY_SALARY, status: 'Paid', date: 'Jun 30, 2026' },
-  { month: 'May 2026', amount: MY_MONTHLY_SALARY - 3500, status: 'Paid', date: 'May 31, 2026' },
-];
+interface AttendanceRecord {
+  id: string;
+  checkIn: string;
+  checkOut?: string;
+  date: string;
+}
 
 export function EmployeeDashboard() {
   const { user } = useAuth();
-  const [clockState, setClockState] = useState<ClockState>('out');
-  const [clockInTime, setClockInTime] = useState<Date | null>(null);
-  const [hoursToday, setHoursToday] = useState(0);
-  const [currentTime, setCurrentTime] = useState(new Date());
+  const queryClient = useQueryClient();
+  const [elapsed, setElapsed] = useState('00:00:00');
+  const [error, setError] = useState('');
+
+  const name = user?.email?.split('@')[0]?.split('.').map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(' ') ?? 'Team Member';
+  const initials = name.split(' ').map(n => n[0]).join('').slice(0, 2);
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+
+  const { data: today } = useQuery({
+    queryKey: ['attendance', 'today'],
+    queryFn: async () => (await api.get<AttendanceRecord | null>('/attendance/me/today')).data,
+  });
+
+  const hasCheckedIn = Boolean(today);
+  const hasCheckedOut = Boolean(today?.checkOut);
 
   useEffect(() => {
-    const t = setInterval(() => setCurrentTime(new Date()), 1000);
-    return () => clearInterval(t);
-  }, []);
+    if (!hasCheckedIn || hasCheckedOut) return;
+    const checkInTime = new Date(today!.checkIn).getTime();
+    const tick = setInterval(() => {
+      const diff = Date.now() - checkInTime;
+      const h = Math.floor(diff / 3600000).toString().padStart(2, '0');
+      const m = Math.floor((diff % 3600000) / 60000).toString().padStart(2, '0');
+      const s = Math.floor((diff % 60000) / 1000).toString().padStart(2, '0');
+      setElapsed(`${h}:${m}:${s}`);
+    }, 1000);
+    return () => clearInterval(tick);
+  }, [today, hasCheckedIn, hasCheckedOut]);
 
-  const handleClockIn = () => {
-    setClockState('in');
-    setClockInTime(new Date());
-  };
-  const handleBreak = () => setClockState('break');
-  const handleClockOut = () => {
-    setClockState('out');
-    if (clockInTime) {
-      const hrs = (Date.now() - clockInTime.getTime()) / 3600000;
-      setHoursToday(prev => prev + Math.max(0, hrs));
-    }
-    setClockInTime(null);
-  };
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: ['attendance'] });
 
-  const firstName = user?.email ? user.email.split('@')[0] : 'Priya';
-  const greeting = currentTime.getHours() < 12 ? 'Good morning' : currentTime.getHours() < 17 ? 'Good afternoon' : 'Good evening';
+  const punchIn = useMutation({
+    mutationFn: async () => (await api.post('/attendance/check-in')).data,
+    onSuccess: invalidate,
+    onError: () => setError('Check-in failed. Please try again.'),
+  });
+
+  const punchOut = useMutation({
+    mutationFn: async () => (await api.post('/attendance/check-out')).data,
+    onSuccess: invalidate,
+    onError: () => setError('Check-out failed. Please try again.'),
+  });
 
   return (
     <div className="space-y-6 animate-fade-in-up">
 
-      {/* ── Greeting Header ─────────────────────────────────────── */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 via-teal-600 to-primary p-6 text-white shadow-elevation-high">
+      {/* ── Hero Greeting Banner ──────────────────────────────────── */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-teal-600 via-emerald-600 to-emerald-700 p-6 sm:p-8 text-white shadow-elevation-high">
         <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
+        <div className="pointer-events-none absolute -left-8 bottom-0 h-48 w-48 rounded-full bg-black/10 blur-2xl" />
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/20 text-xl font-bold text-white shadow-elevation-low backdrop-blur-md border border-white/20">
-              {user?.email ? user.email.slice(0, 2).toUpperCase() : 'PS'}
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/20 text-2xl font-extrabold text-white backdrop-blur-sm border border-white/20 shadow-elevation-medium">
+              {initials}
             </div>
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest">
+                <Badge className="bg-white/20 text-white border border-white/20 text-[10px] font-bold uppercase tracking-wider">
                   Employee Self-Service
-                </span>
-                <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+                </Badge>
               </div>
-              <h1 className="text-xl font-bold tracking-tight sm:text-2xl capitalize">
-                {greeting}, {firstName}! 👋
+              <h1 className="text-2xl font-extrabold text-white sm:text-3xl">
+                {greeting}, {name.split(' ')[0]}! 👋
               </h1>
-              <p className="mt-0.5 text-xs text-white/80">
-                Senior Software Engineer · Engineering · {user?.companyName ?? 'SwiftDesk'} · EMP-4821
+              <p className="mt-1 text-sm text-white/80">
+                {user?.companyName ?? 'SwiftDesk'} · Senior Software Engineer · August 7, 2026
               </p>
             </div>
           </div>
-          <div className="flex flex-col items-start sm:items-end shrink-0">
-            <span className="text-2xl font-bold tabular-nums">
-              {currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
-            </span>
-            <span className="text-xs text-white/80">
-              {currentTime.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })}
-            </span>
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="text-right">
+              <p className="text-xs text-white/70 font-medium">Performance Score</p>
+              <p className="text-3xl font-extrabold text-white tabular-nums">86.75%</p>
+              <p className="text-xs text-emerald-200 font-semibold">↑ +2.08% vs last year</p>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* ── Clock & Status Row ──────────────────────────────────── */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-4 sm:grid-cols-2">
+      {/* ── Quick KPIs ────────────────────────────────────────────── */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiCard label="Annual Leave Left" value="10 days" icon={Calendar} accent="series-1" delta={0} deltaLabel="15 day balance" />
+        <KpiCard label="Monthly Punctuality" value="98.5%" icon={TrendingUp} accent="series-3" delta={1.2} deltaLabel="vs last month" />
+        <KpiCard label="Net Take-Home" value="₹1,25,150" icon={Wallet} accent="series-2" delta={3.5} deltaLabel="vs last month" />
+        <KpiCard label="Pending Leave Req." value="1" icon={FileText} accent="series-7" delta={0} deltaLabel="awaiting approval" />
+      </div>
 
-        {/* Attendance Clock Card */}
-        <div className="col-span-1 lg:col-span-2 rounded-2xl border border-border bg-card p-5 shadow-elevation-low flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <div>
-                <p className="text-sm font-semibold text-foreground">Attendance Clock</p>
-                <p className="text-xs text-muted-foreground">
-                  {clockState === 'out' ? 'Not checked in today' :
-                   clockState === 'in' ? `Working · ${hoursToday.toFixed(1)}h logged` : 'On break'}
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className={cn(
-                  'h-2.5 w-2.5 rounded-full',
-                  clockState === 'in' ? 'bg-emerald-500 animate-pulse' :
-                  clockState === 'break' ? 'bg-amber-500 animate-pulse' : 'bg-muted-foreground/30'
-                )} />
-                <span className="text-xs font-semibold uppercase text-muted-foreground">
-                  {clockState === 'in' ? 'Active' : clockState === 'break' ? 'Break' : 'Offline'}
-                </span>
-              </div>
+      {/* ── Attendance Punch Card ─────────────────────────────────── */}
+      <div className="rounded-3xl border border-border bg-card shadow-elevation-low overflow-hidden">
+        <div className="grid grid-cols-1 divide-y divide-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+
+          {/* Clock Panel */}
+          <div className="flex flex-col items-center justify-center p-6 gap-3 sm:col-span-2">
+            <div className="flex items-center gap-2 mb-1">
+              <div className={cn(
+                'h-2.5 w-2.5 rounded-full',
+                hasCheckedIn && !hasCheckedOut ? 'bg-emerald-500 animate-pulse' : 'bg-muted-foreground/30'
+              )} />
+              <span className="text-sm font-bold text-muted-foreground uppercase tracking-wider">
+                {hasCheckedOut ? 'Shift Completed' : hasCheckedIn ? 'Currently Working' : 'Not Clocked In'}
+              </span>
             </div>
 
-            <div className="mt-3 flex items-center gap-2">
-              {clockState === 'out' ? (
-                <Button onClick={handleClockIn} className="gap-2 flex-1 bg-emerald-600 hover:bg-emerald-700 font-semibold" size="sm">
-                  <Play className="h-4 w-4" /> Clock In Now
-                </Button>
-              ) : clockState === 'in' ? (
-                <>
-                  <Button onClick={handleBreak} variant="outline" size="sm" className="gap-1.5 flex-1 border-amber-300 text-amber-700 hover:bg-amber-50">
-                    <Coffee className="h-3.5 w-3.5" /> Take Break
-                  </Button>
-                  <Button onClick={handleClockOut} variant="destructive" size="sm" className="gap-1.5 flex-1">
-                    <Square className="h-3.5 w-3.5" /> Clock Out
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <Button onClick={handleClockIn} variant="outline" size="sm" className="gap-1.5 flex-1 border-emerald-300 text-emerald-700 hover:bg-emerald-50">
-                    <Play className="h-3.5 w-3.5" /> Resume Work
-                  </Button>
-                  <Button onClick={handleClockOut} variant="destructive" size="sm" className="gap-1.5 flex-1">
-                    <Square className="h-3.5 w-3.5" /> Clock Out
-                  </Button>
-                </>
-              )}
+            {/* Live Clock */}
+            <div className="text-5xl font-extrabold tabular-nums tracking-tighter text-foreground sm:text-6xl">
+              {hasCheckedIn && !hasCheckedOut ? elapsed : '—'}
             </div>
-            {clockInTime && (
-              <p className="mt-2 text-[11px] text-muted-foreground">
-                Clocked in at <span className="font-semibold text-foreground">{clockInTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+
+            {hasCheckedIn && (
+              <p className="text-sm text-muted-foreground">
+                Checked in at <strong className="text-foreground">{new Date(today!.checkIn).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</strong>
+                {hasCheckedOut && today?.checkOut && (
+                  <> · Out at <strong className="text-foreground">{new Date(today.checkOut).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</strong></>
+                )}
               </p>
             )}
-          </div>
 
-          <div className="mt-4 pt-3 border-t border-border flex items-center justify-between text-xs text-muted-foreground">
-            <span>Shift: <strong className="text-foreground">09:00 AM - 06:00 PM</strong></span>
-            <span>Target: <strong className="text-foreground">8.0 hrs/day</strong></span>
-          </div>
-        </div>
+            {error && <p className="text-xs text-destructive font-medium">{error}</p>}
 
-        {/* Leave Balance Ring */}
-        <div className="rounded-2xl border border-border bg-card p-5 shadow-elevation-low flex items-center justify-between">
-          <div>
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Annual Leave</p>
-            <div className="mt-1 flex items-baseline gap-1">
-              <span className="text-3xl font-bold text-foreground">24</span>
-              <span className="text-xs text-muted-foreground">/ 33 days</span>
-            </div>
-            <p className="mt-1 text-xs text-emerald-600 font-medium">9 used · 24 remaining</p>
-          </div>
-          <ProgressRing
-            value={72.7}
-            size={68}
-            strokeWidth={7}
-            color="hsl(158 64% 38%)"
-            label="73%"
-          />
-        </div>
-
-        {/* Salary Card */}
-        <div className="rounded-2xl border border-border bg-card p-5 shadow-elevation-low flex flex-col justify-between">
-          <div>
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Net Monthly Salary</p>
-            <p className="mt-1 text-2xl font-bold text-foreground tabular-nums">
-              {formatCurrency(MY_MONTHLY_SALARY)}
-            </p>
-            <div className="mt-2 flex items-center gap-1.5">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-              <span className="text-xs text-muted-foreground">Next payout: <strong className="text-foreground">Aug 31</strong></span>
+            <div className="flex gap-3 mt-1">
+              <Button
+                className="gap-2 bg-emerald-600 hover:bg-emerald-700 font-bold shadow-elevation-medium px-6 rounded-2xl"
+                disabled={hasCheckedIn || punchIn.isPending}
+                onClick={() => { setError(''); punchIn.mutate(); }}
+              >
+                <LogIn className="h-4 w-4" /> Clock In
+              </Button>
+              <Button
+                variant="outline"
+                className="gap-2 font-semibold px-6 rounded-2xl"
+                disabled={!hasCheckedIn || hasCheckedOut || punchOut.isPending}
+                onClick={() => { setError(''); punchOut.mutate(); }}
+              >
+                <LogOut className="h-4 w-4" /> Clock Out
+              </Button>
             </div>
           </div>
-          <Badge variant="success" className="mt-3 text-[10px] self-start px-2 py-0.5">In 24 days</Badge>
-        </div>
 
-      </div>
-
-      {/* ── Quick Actions ───────────────────────────────────────── */}
-      <div>
-        <h2 className="mb-3 text-base font-semibold text-foreground">Quick Actions</h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {QUICK_ACTIONS.map(({ label, icon: Icon, color }) => (
-            <button
-              key={label}
-              className="group flex flex-col items-center gap-2 rounded-2xl border border-border bg-card p-4 text-center shadow-elevation-low transition-all duration-200 hover:-translate-y-1 hover:shadow-elevation-medium hover:border-primary/40"
-            >
-              <div className={cn('flex h-11 w-11 items-center justify-center rounded-xl border transition-transform group-hover:scale-110', color)}>
-                <Icon className="h-5 w-5" />
+          {/* Status Panel */}
+          <div className="p-6 space-y-4">
+            <h3 className="text-sm font-bold text-foreground">Today's Status</h3>
+            <div className="space-y-3 text-sm">
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground font-medium">Work Day</span>
+                <Badge variant="success">Thursday</Badge>
               </div>
-              <span className="text-xs font-medium text-foreground">{label}</span>
-            </button>
-          ))}
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground font-medium">Shift Target</span>
+                <span className="font-bold text-foreground">8.0 hrs</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground font-medium">Logged</span>
+                <span className="font-bold text-foreground tabular-nums">
+                  {hasCheckedIn && !hasCheckedOut ? elapsed : hasCheckedOut ? '8h 15m' : '—'}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground font-medium">Status</span>
+                <Badge variant={hasCheckedOut ? 'success' : hasCheckedIn ? 'info' : 'warning'}>
+                  {hasCheckedOut ? 'Day Complete' : hasCheckedIn ? 'Active' : 'Pending Check-in'}
+                </Badge>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground font-medium">Overtime</span>
+                <span className="font-bold text-purple-600">+1h 30m</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* ── My Analytics ───────────────────────────────────────── */}
-      <div>
-        <h2 className="mb-3 text-base font-semibold text-foreground">My Attendance &amp; Leave Usage</h2>
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-          <div className="lg:col-span-2">
-            <ChartCard title="My Hours Logged — Trailing 14 Days" subtitle="Daily working hours vs target (8h/day)">
-              <AreaTrendChart
-                data={MY_ATTENDANCE_TREND}
-                seriesColor="hsl(158 64% 38%)"
-                formatValue={(v) => `${v.toFixed(1)}h`}
-                height={200}
-              />
-            </ChartCard>
-          </div>
+      {/* ── Leave Balance Rings + Trend Chart ────────────────────── */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
 
-          <ChartCard title="Leave Usage Breakdown" subtitle="Annual leave entitlement summary">
-            <DonutChart
-              data={MY_LEAVE_USAGE}
-              centerLabel="24d"
-              centerSubLabel="Remaining"
-              size={160}
-              thickness={30}
+        <div className="lg:col-span-5 rounded-3xl border border-border bg-card p-6 shadow-elevation-low">
+          <h2 className="text-base font-bold text-foreground mb-4">My Leave Balances</h2>
+          <div className="grid grid-cols-2 gap-4">
+            {[
+              { label: 'Annual', total: 15, used: 5, color: 'hsl(158 64% 38%)' },
+              { label: 'Sick', total: 10, used: 2, color: 'hsl(213 72% 52%)' },
+              { label: 'Casual', total: 8, used: 2, color: 'hsl(41 96% 54%)' },
+              { label: 'Comp-Off', total: 4, used: 0, color: 'hsl(249 48% 58%)' },
+            ].map((leave) => {
+              const remaining = leave.total - leave.used;
+              const pct = (remaining / leave.total) * 100;
+              return (
+                <div key={leave.label} className="flex flex-col items-center rounded-2xl border border-border bg-muted/20 p-4">
+                  <ProgressRing value={pct} size={68} strokeWidth={6} color={leave.color} label={String(remaining)} sublabel="left" />
+                  <p className="mt-2 text-xs font-bold text-foreground">{leave.label}</p>
+                  <p className="text-[10px] text-muted-foreground">{leave.used}/{leave.total} used</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="lg:col-span-7">
+          <ChartCard title="My Daily Hours — Last 12 Days" subtitle="Logged working hours trend">
+            <AreaTrendChart
+              data={MY_ATTENDANCE_TREND}
+              seriesColor="hsl(158 64% 38%)"
+              formatValue={(v) => `${v.toFixed(1)}h`}
+              referenceValue={8}
+              referenceLabel="8h target"
+              height={220}
             />
           </ChartCard>
         </div>
       </div>
 
-      {/* ── Info Feeds Row ──────────────────────────────────────── */}
+      {/* ── Announcements + Payslips + Holidays ──────────────────── */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
 
-        {/* Recent Payslips */}
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-elevation-low">
+        {/* Announcements */}
+        <div className="lg:col-span-2 rounded-3xl border border-border bg-card p-6 shadow-elevation-low">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-foreground">Recent Payslips</h2>
-            <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs text-primary">
-              View All <ChevronRight className="h-3 w-3" />
+            <h2 className="text-base font-bold text-foreground flex items-center gap-2">
+              <Bell className="h-4 w-4 text-primary" /> Company Announcements
+            </h2>
+            <Badge variant="amber" className="text-[10px]">
+              1 Urgent
+            </Badge>
+          </div>
+          <div className="space-y-3">
+            {MOCK_ANNOUNCEMENTS.map((a) => (
+              <div key={a.id} className={cn(
+                'rounded-2xl border p-4 transition-all hover:shadow-elevation-low',
+                a.urgent ? 'border-rose-500/20 bg-rose-500/5' : 'border-border bg-muted/20 hover:bg-muted/40'
+              )}>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1">
+                      {a.urgent && <Badge variant="rose" className="text-[10px] px-1.5">Urgent</Badge>}
+                      <Badge variant="outline" className="text-[10px] px-1.5">{a.category}</Badge>
+                    </div>
+                    <p className="text-sm font-bold text-foreground leading-snug">{a.title}</p>
+                    <p className="mt-1 text-xs text-muted-foreground leading-relaxed line-clamp-2">{a.body}</p>
+                  </div>
+                </div>
+                <p className="mt-2 text-[11px] text-muted-foreground/70">{a.date}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Right Column */}
+        <div className="space-y-5">
+
+          {/* Upcoming Payslip */}
+          <div className="rounded-3xl border border-border bg-card p-5 shadow-elevation-low">
+            <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+              <Wallet className="h-4 w-4 text-emerald-600" /> Latest Payslip
+            </h3>
+            <div className="space-y-2 text-xs">
+              <div className="flex justify-between"><span className="text-muted-foreground">Period</span><span className="font-bold">August 2026</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Gross</span><span className="font-bold">{formatCurrency(145000)}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Deductions</span><span className="font-bold text-rose-600">-{formatCurrency(19850)}</span></div>
+              <div className="flex justify-between pt-2 border-t border-border">
+                <span className="font-bold text-foreground">Net Take-Home</span>
+                <span className="font-extrabold text-emerald-600 text-sm">{formatCurrency(125150)}</span>
+              </div>
+            </div>
+            <Button size="sm" variant="outline" className="w-full mt-3 text-xs font-semibold rounded-xl">
+              Download Payslip PDF
             </Button>
           </div>
-          <div className="space-y-3">
-            {RECENT_PAYSLIPS.map(p => (
-              <div key={p.month} className="flex items-center gap-3 p-3 rounded-xl border border-border hover:bg-muted/30 transition-colors">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <FileText className="h-4 w-4" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-foreground">{p.month}</p>
-                  <p className="text-xs text-muted-foreground">{p.date}</p>
-                </div>
-                <div className="flex flex-col items-end gap-1">
-                  <span className="text-sm font-bold text-foreground tabular-nums">{formatCurrency(p.amount)}</span>
-                  <Badge variant="success" className="text-[10px] px-1.5">{p.status}</Badge>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
 
-        {/* Company Announcements */}
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-elevation-low">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-foreground">Company Announcements</h2>
-            <Bell className="h-4 w-4 text-muted-foreground" />
-          </div>
-          <div className="space-y-3">
-            {MOCK_ANNOUNCEMENTS.slice(0, 3).map(a => (
-              <div key={a.id} className={cn(
-                'rounded-xl border p-3.5 transition-colors',
-                a.urgent ? 'border-amber-300 bg-amber-50/50' : 'border-border bg-muted/20'
-              )}>
-                {a.urgent && (
-                  <div className="mb-1 flex items-center gap-1.5">
-                    <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
-                    <span className="text-[10px] font-bold text-amber-700 uppercase tracking-wider">Urgent</span>
+          {/* Upcoming Holidays */}
+          <div className="rounded-3xl border border-border bg-card p-5 shadow-elevation-low">
+            <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+              <Gift className="h-4 w-4 text-purple-600" /> Upcoming Holidays
+            </h3>
+            <div className="space-y-2.5">
+              {MOCK_HOLIDAYS.slice(0, 3).map((holiday) => (
+                <div key={holiday.id} className="flex items-center justify-between">
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-foreground truncate">{holiday.name}</p>
+                    <p className="text-[11px] text-muted-foreground">{holiday.date}</p>
                   </div>
-                )}
-                <p className="text-sm font-semibold text-foreground leading-snug">{a.title}</p>
-                <p className="mt-1 text-xs text-muted-foreground line-clamp-2">{a.body}</p>
-                <div className="mt-2 flex items-center gap-2">
-                  <Badge variant="secondary" className="text-[10px]">{a.category}</Badge>
-                  <span className="text-[10px] text-muted-foreground">{a.date}</span>
+                  <Badge variant={holiday.type === 'Public' ? 'emerald' : 'blue'} className="text-[10px] shrink-0 ml-2">
+                    {holiday.daysAway === 0 ? 'Today' : `In ${holiday.daysAway}d`}
+                  </Badge>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
-
-        {/* Upcoming Holidays */}
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-elevation-low">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-foreground">Upcoming Holidays</h2>
-            <Badge variant="outline" className="text-xs">{MOCK_HOLIDAYS.length} remaining</Badge>
-          </div>
-          <HolidayCalendar holidays={MOCK_HOLIDAYS} />
-        </div>
-
       </div>
 
     </div>

@@ -3,11 +3,13 @@ import { prisma } from '../utils/prisma';
 import bcrypt from 'bcrypt';
 import { Role } from '@prisma/client';
 import { param } from '../utils/params';
+import { resolveCompanyId } from '../utils/scope';
 
 export const getEmployees = async (req: Request, res: Response) => {
-  const companyId = req.user!.companyId;
+  const companyId = resolveCompanyId(req);
+  if (!companyId) return res.status(400).json({ error: 'companyId is required' });
   const employees = await prisma.employee.findMany({
-    where: { companyId: companyId! },
+    where: { companyId },
     include: {
       user: { select: { email: true, role: true, isActive: true } },
       department: true,
@@ -19,10 +21,11 @@ export const getEmployees = async (req: Request, res: Response) => {
 
 export const getEmployeeById = async (req: Request, res: Response) => {
   const id = param(req, 'id');
-  const companyId = req.user!.companyId;
-  
+  const companyId = resolveCompanyId(req);
+  if (!companyId) return res.status(400).json({ error: 'companyId is required' });
+
   const employee = await prisma.employee.findFirst({
-    where: { id, companyId: companyId! },
+    where: { id, companyId },
     include: {
       user: { select: { email: true, role: true, isActive: true } },
       department: true,
@@ -34,8 +37,9 @@ export const getEmployeeById = async (req: Request, res: Response) => {
 };
 
 export const createEmployee = async (req: Request, res: Response) => {
-  const companyId = req.user!.companyId;
-  const { 
+  const companyId = resolveCompanyId(req);
+  if (!companyId) return res.status(400).json({ error: 'companyId is required' });
+  const {
     email, password, role, 
     firstName, lastName, empCode, 
     departmentId, designation, dateOfJoining, salary 
@@ -61,7 +65,7 @@ export const createEmployee = async (req: Request, res: Response) => {
     const employee = await tx.employee.create({
       data: {
         userId: user.id,
-        companyId: companyId!,
+        companyId,
         firstName,
         lastName,
         empCode,
@@ -83,15 +87,16 @@ export const createEmployee = async (req: Request, res: Response) => {
 
 export const updateEmployee = async (req: Request, res: Response) => {
   const id = param(req, 'id');
-  const companyId = req.user!.companyId;
-  const { 
+  const companyId = resolveCompanyId(req);
+  if (!companyId) return res.status(400).json({ error: 'companyId is required' });
+  const {
     firstName, lastName, empCode, 
     departmentId, designation, dateOfJoining, salary,
     isActive
   } = req.body;
 
   const employee = await prisma.employee.findFirst({
-    where: { id, companyId: companyId! }
+    where: { id, companyId }
   });
 
   if (!employee) return res.status(404).json({ error: 'Employee not found' });

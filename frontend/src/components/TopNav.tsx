@@ -2,11 +2,11 @@ import { useState, useEffect } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import {
   Search, Bell, ChevronDown, LogOut, User, Settings, Check,
-  Building2, Command, ChevronRight, Sun, Moon, Laptop, Sparkles,
-  UserPlus, FileText, Download, Plus, CheckCheck, RefreshCw, Zap
+  Building2, Command, ChevronRight, Sun, Moon, Laptop,
+  UserPlus, FileText, Plus, CheckCheck, Zap
 } from 'lucide-react';
 import { useAuth } from '@/store/auth';
-import { useTheme, type ThemeMode } from '@/store/theme';
+import { useTheme } from '@/store/theme';
 import { MOCK_COMPANIES, NOTIFICATIONS } from '@/lib/mockData';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
