@@ -1,7 +1,7 @@
 import {
   Building2, Users, Wallet, Activity, ShieldCheck,
   Download, Plus, TrendingUp, ArrowUpRight, MoreHorizontal,
-  Zap, Globe, Award,
+  Zap, Globe, Award, AlertTriangle, CheckCircle2, Search, ExternalLink
 } from 'lucide-react';
 import {
   MOCK_COMPANIES, TOTAL_MOCK_EMPLOYEES, ACTIVE_COMPANIES,
@@ -21,51 +21,59 @@ import { formatCurrencyCompact } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { ProgressRing } from '@/components/ProgressRing';
 
-const EMPLOYEE_GROWTH_SPARK = EMPLOYEE_GROWTH.map((p) => p.value);
-const PAYROLL_SPARK = [92, 95, 96, 98, 97, 100].map((v) => v * (TOTAL_MONTHLY_PAYROLL / 100));
 const AVG_HEALTH_SCORE = Math.round(
   MOCK_COMPANIES.reduce((s, c) => s + c.healthScore, 0) / MOCK_COMPANIES.length
 );
 
 const STATUS_COLOR: Record<string, string> = {
-  ACTIVE: 'bg-status-good/10 text-status-good border-status-good/20',
-  ONBOARDING: 'bg-status-warning/10 text-status-warning border-status-warning/20',
-  AT_RISK: 'bg-status-critical/10 text-status-critical border-status-critical/20',
+  ACTIVE: 'bg-emerald-500/10 text-emerald-700 border-emerald-500/20',
+  ONBOARDING: 'bg-amber-500/10 text-amber-700 border-amber-500/20',
+  AT_RISK: 'bg-rose-500/10 text-rose-700 border-rose-500/20',
 };
 const STATUS_DOT: Record<string, string> = {
-  ACTIVE: 'bg-status-good',
-  ONBOARDING: 'bg-status-warning',
-  AT_RISK: 'bg-status-critical',
+  ACTIVE: 'bg-emerald-500',
+  ONBOARDING: 'bg-amber-500',
+  AT_RISK: 'bg-rose-500',
 };
 
 function CompanyRow({ company, rank }: { company: typeof MOCK_COMPANIES[0]; rank: number }) {
   const healthColor = company.healthScore >= 90 ? 'hsl(158 64% 38%)' :
                       company.healthScore >= 75 ? 'hsl(41 96% 54%)' : 'hsl(0 61% 52%)';
+
+  const rankBadge =
+    rank === 1 ? 'bg-amber-500/10 text-amber-600 border-amber-500/20 font-extrabold' :
+    rank === 2 ? 'bg-slate-500/10 text-slate-600 border-slate-500/20 font-bold' :
+    rank === 3 ? 'bg-amber-700/10 text-amber-800 border-amber-700/20 font-bold' : 'text-muted-foreground';
+
   return (
-    <div className="flex items-center gap-4 rounded-xl border border-border bg-card p-4 transition-all duration-200 hover:shadow-elevation-medium hover:-translate-y-0.5">
-      <span className="w-6 text-center text-sm font-bold text-muted-foreground">#{rank}</span>
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-border bg-card p-4 transition-all duration-200 hover:shadow-elevation-medium hover:-translate-y-0.5">
+      <div className="flex items-center gap-3 min-w-0">
+        <span className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-xs border', rankBadge)}>
+          #{rank}
+        </span>
 
-      {/* Company logo */}
-      <div
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white shadow-elevation-low"
-        style={{ background: `hsl(var(--${company.logoAccent}))` }}
-      >
-        {company.logoInitials}
-      </div>
-
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <p className="text-sm font-semibold text-foreground">{company.name}</p>
-          <Badge className={cn('border text-[10px] px-1.5', STATUS_COLOR[company.status])}>
-            <span className={cn('mr-1 h-1.5 w-1.5 rounded-full', STATUS_DOT[company.status])} />
-            {company.status.replace('_', ' ')}
-          </Badge>
+        {/* Company logo */}
+        <div
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-sm font-extrabold text-white shadow-elevation-low"
+          style={{ background: `hsl(var(--${company.logoAccent}))` }}
+        >
+          {company.logoInitials}
         </div>
-        <p className="mt-0.5 text-xs text-muted-foreground">{company.industry} · {company.plan} plan</p>
+
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <p className="text-base font-bold text-foreground truncate">{company.name}</p>
+            <Badge className={cn('border text-[10px] px-2 py-0.5', STATUS_COLOR[company.status])}>
+              <span className={cn('mr-1.5 h-1.5 w-1.5 rounded-full', STATUS_DOT[company.status])} />
+              {company.status.replace('_', ' ')}
+            </Badge>
+          </div>
+          <p className="mt-0.5 text-xs text-muted-foreground">{company.industry} · {company.plan} plan</p>
+        </div>
       </div>
 
-      {/* Metrics */}
-      <div className="hidden items-center gap-8 md:flex">
+      {/* Metrics Grid */}
+      <div className="flex items-center justify-between sm:justify-end gap-6 pt-2 sm:pt-0 border-t sm:border-t-0 border-border">
         <div className="text-center">
           <p className="text-sm font-bold tabular-nums text-foreground">{company.employees.toLocaleString()}</p>
           <p className="text-[10px] text-muted-foreground">Employees</p>
@@ -76,50 +84,76 @@ function CompanyRow({ company, rank }: { company: typeof MOCK_COMPANIES[0]; rank
         </div>
         <div className="text-center">
           <p className={cn(
-            'text-sm font-bold tabular-nums',
-            company.growthPct > 0 ? 'text-status-good' : 'text-status-critical'
+            'text-sm font-bold tabular-nums flex items-center justify-center gap-0.5',
+            company.growthPct > 0 ? 'text-emerald-600' : 'text-rose-600'
           )}>
-            {company.growthPct > 0 ? '+' : ''}{company.growthPct}%
+            {company.growthPct > 0 ? '↑ +' : '↓ '}{company.growthPct}%
           </p>
           <p className="text-[10px] text-muted-foreground">Growth</p>
         </div>
         <div className="flex items-center gap-2">
           <ProgressRing
             value={company.healthScore}
-            size={40}
-            strokeWidth={4}
+            size={42}
+            strokeWidth={4.5}
             color={healthColor}
             label={String(company.healthScore)}
           />
         </div>
       </div>
-
-      <button className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
-        <MoreHorizontal className="h-4 w-4" />
-      </button>
     </div>
   );
 }
 
 function InsightCard({ insight }: { insight: typeof EXECUTIVE_INSIGHTS[0] }) {
   const typeConfig = {
-    positive: { border: 'border-status-good/30 bg-status-good/5', icon: TrendingUp, color: 'text-status-good', badge: 'bg-status-good/10 text-status-good' },
-    warning: { border: 'border-status-warning/30 bg-status-warning/5', icon: Zap, color: 'text-status-warning', badge: 'bg-status-warning/10 text-status-warning' },
-    neutral: { border: 'border-series-3/30 bg-series-3/5', icon: Globe, color: 'text-series-3', badge: 'bg-series-3/10 text-series-3' },
+    positive: {
+      border: 'border-emerald-500/30 bg-emerald-500/5',
+      icon: CheckCircle2,
+      color: 'text-emerald-600 dark:text-emerald-400',
+      badge: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
+      actionText: 'View Details',
+      actionColor: 'border-emerald-500/30 text-emerald-700 hover:bg-emerald-500/10',
+    },
+    warning: {
+      border: 'border-rose-500/30 bg-rose-500/5',
+      icon: AlertTriangle,
+      color: 'text-rose-600 dark:text-rose-400',
+      badge: 'bg-rose-500/10 text-rose-700 dark:text-rose-300',
+      actionText: 'Investigate Now',
+      actionColor: 'border-rose-500/30 text-rose-700 hover:bg-rose-500/10',
+    },
+    neutral: {
+      border: 'border-blue-500/30 bg-blue-500/5',
+      icon: Globe,
+      color: 'text-blue-600 dark:text-blue-400',
+      badge: 'bg-blue-500/10 text-blue-700 dark:text-blue-300',
+      actionText: 'Review Onboarding',
+      actionColor: 'border-blue-500/30 text-blue-700 hover:bg-blue-500/10',
+    },
   };
   const cfg = typeConfig[insight.tone] ?? typeConfig.neutral;
   const Icon = cfg.icon;
   return (
-    <div className={cn('rounded-2xl border p-4 transition-all duration-200 hover:-translate-y-0.5', cfg.border)}>
-      <div className="flex items-start gap-3">
-        <div className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-lg', cfg.badge)}>
-          <Icon className={cn('h-4 w-4', cfg.color)} />
+    <div className={cn('group flex flex-col justify-between rounded-3xl border p-5 shadow-elevation-low transition-all duration-200 hover:-translate-y-1 hover:shadow-elevation-medium', cfg.border)}>
+      <div>
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-xl shadow-elevation-low', cfg.badge)}>
+            <Icon className={cn('h-5 w-5', cfg.color)} />
+          </span>
+          <Badge variant="outline" className="text-[10px] uppercase tracking-wider font-semibold">
+            {insight.company}
+          </Badge>
         </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-foreground leading-snug">{insight.headline}</p>
-          <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{insight.detail}</p>
-          <p className="mt-2 text-[10px] font-medium text-muted-foreground/70">{insight.company}</p>
-        </div>
+        <h3 className="text-base font-extrabold text-foreground leading-snug">{insight.headline}</h3>
+        <p className="mt-2 text-xs text-muted-foreground leading-relaxed">{insight.detail}</p>
+      </div>
+
+      <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-between">
+        <span className="text-[11px] font-semibold text-muted-foreground">{insight.company} Insights</span>
+        <Button variant="outline" size="sm" className={cn('h-7 text-xs font-semibold gap-1 rounded-xl', cfg.actionColor)}>
+          {cfg.actionText} <ExternalLink className="h-3 w-3" />
+        </Button>
       </div>
     </div>
   );
@@ -129,70 +163,70 @@ export function SuperAdminDashboard() {
   return (
     <div className="space-y-6 animate-fade-in-up">
 
-      {/* ── Executive Header ─────────────────────────────────────── */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary to-emerald-600 p-6 text-white shadow-elevation-high">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
-        <div className="pointer-events-none absolute -left-8 -bottom-8 h-48 w-48 rounded-full bg-black/10 blur-3xl" />
+      {/* ── Executive Header Banner ──────────────────────────────── */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-emerald-600 to-teal-700 p-6 sm:p-8 text-white shadow-elevation-high">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
+        <div className="pointer-events-none absolute -left-8 -bottom-8 h-56 w-56 rounded-full bg-black/10 blur-3xl" />
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest">
+              <span className="rounded-full bg-white/20 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-white shadow-elevation-low border border-white/20">
                 Super Admin Console
               </span>
-              <span className="h-1.5 w-1.5 rounded-full bg-white/60 animate-pulse" />
-              <span className="text-xs text-white/70">Live · August 7, 2026</span>
+              <span className="h-2 w-2 rounded-full bg-white animate-pulse" />
+              <span className="text-xs font-medium text-white/80">Live Platform Feed · August 7, 2026</span>
             </div>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              Platform Executive Overview
+            <h1 className="text-2xl font-extrabold tracking-tight sm:text-4xl text-white">
+              Platform Executive Dashboard
             </h1>
-            <p className="mt-1.5 max-w-xl text-sm text-white/80">
-              Monitoring <strong className="text-white">{MOCK_COMPANIES.length} tenant companies</strong>,{' '}
-              <strong className="text-white">{TOTAL_MOCK_EMPLOYEES.toLocaleString()} global employees</strong>, and{' '}
-              <strong className="text-white">{formatCurrencyCompact(TOTAL_MONTHLY_PAYROLL)}</strong> monthly payroll.
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/90">
+              Monitoring <strong className="text-white font-bold">{MOCK_COMPANIES.length} tenant companies</strong>,{' '}
+              <strong className="text-white font-bold">{TOTAL_MOCK_EMPLOYEES.toLocaleString()} global workforce members</strong>, and{' '}
+              <strong className="text-white font-bold">{formatCurrencyCompact(TOTAL_MONTHLY_PAYROLL)}</strong> monthly payroll disbursement.
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <Button variant="ghost" size="sm" className="gap-2 text-white hover:bg-white/20 border border-white/20">
-              <Download className="h-4 w-4" /> Export
+            <Button variant="ghost" size="sm" className="gap-2 text-white hover:bg-white/20 border border-white/20 font-semibold rounded-2xl">
+              <Download className="h-4 w-4" /> Export Report
             </Button>
-            <Button size="sm" className="gap-2 bg-white text-primary hover:bg-white/90 shadow-elevation-medium font-semibold">
+            <Button size="sm" className="gap-2 bg-white text-emerald-800 hover:bg-white/90 shadow-elevation-medium font-bold rounded-2xl">
               <Plus className="h-4 w-4" /> Onboard Tenant
             </Button>
           </div>
         </div>
       </div>
 
-      {/* ── Platform KPIs ────────────────────────────────────────── */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+      {/* ── Platform KPIs (6 Prominent Cards) ────────────────────── */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         <KpiCard label="Tenant Companies" value={MOCK_COMPANIES.length} icon={Building2} accent="series-7" delta={25.0} deltaLabel="YoY" />
-        <KpiCard label="Total Employees" value={TOTAL_MOCK_EMPLOYEES.toLocaleString()} icon={Users} accent="series-1" delta={8.4} deltaLabel="platform growth" sparkline={EMPLOYEE_GROWTH_SPARK} />
-        <KpiCard label="Active Tenants" value={`${ACTIVE_COMPANIES}/${MOCK_COMPANIES.length}`} icon={Activity} accent="series-3" delta={0} deltaLabel="100% SLA" />
+        <KpiCard label="Total Employees" value={TOTAL_MOCK_EMPLOYEES.toLocaleString()} icon={Users} accent="series-1" delta={8.4} deltaLabel="Platform Growth" />
+        <KpiCard label="Active Tenants" value={`${ACTIVE_COMPANIES}/${MOCK_COMPANIES.length}`} icon={Activity} accent="series-3" delta={0} deltaLabel="100% SLA Uptime" />
         <KpiCard label="Avg. Health Score" value={`${AVG_HEALTH_SCORE}/100`} icon={Award} accent="series-5" delta={2.1} deltaLabel="vs last quarter" />
-        <KpiCard label="Monthly Payroll" value={formatCurrencyCompact(TOTAL_MONTHLY_PAYROLL)} icon={Wallet} accent="series-2" delta={6.7} deltaLabel="vs last month" sparkline={PAYROLL_SPARK} />
-        <KpiCard label="Platform Uptime" value="99.98%" icon={ShieldCheck} accent="series-6" delta={0.0} deltaLabel="SLA compliance" />
+        <KpiCard label="Monthly Payroll" value={formatCurrencyCompact(TOTAL_MONTHLY_PAYROLL)} icon={Wallet} accent="series-2" delta={6.7} deltaLabel="vs last month" />
+        <KpiCard label="Platform Uptime" value="99.98%" icon={ShieldCheck} accent="series-6" delta={0.0} deltaLabel="SOC2 Compliant" />
       </div>
 
-      {/* ── Executive Insights ───────────────────────────────────── */}
+      {/* ── Executive Insights (Color-coded cards per Requirement 3) ── */}
       <div>
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <h2 className="text-base font-semibold text-foreground">AI Executive Insights</h2>
-            <p className="text-xs text-muted-foreground">Real-time anomaly detection and strategic recommendations</p>
+            <h2 className="text-lg font-bold text-foreground">AI Executive Insights &amp; Anomaly Detection</h2>
+            <p className="text-xs text-muted-foreground">Strategic notifications, growth benchmarks, and risk alerts</p>
           </div>
-          <Button variant="ghost" size="sm" className="gap-1.5 text-xs text-muted-foreground">
-            View all <ArrowUpRight className="h-3 w-3" />
+          <Button variant="ghost" size="sm" className="gap-1.5 text-xs text-muted-foreground font-semibold">
+            View All Insights <ArrowUpRight className="h-3 w-3" />
           </Button>
         </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {EXECUTIVE_INSIGHTS.slice(0, 4).map((insight) => (
             <InsightCard key={insight.id} insight={insight} />
           ))}
         </div>
       </div>
 
-      {/* ── Analytics Charts ─────────────────────────────────────── */}
+      {/* ── Analytics Charts (Recharts Gradient Area & Bar) ─────── */}
       <div>
-        <h2 className="mb-4 text-base font-semibold text-foreground">Cross-Company Analytics</h2>
+        <h2 className="mb-4 text-lg font-bold text-foreground">Cross-Company Analytics &amp; Distribution</h2>
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
           <div className="lg:col-span-2">
             <ChartCard title="Platform Headcount Growth" subtitle="Combined workforce across all tenants — trailing 12 months">
@@ -200,11 +234,11 @@ export function SuperAdminDashboard() {
                 data={EMPLOYEE_GROWTH}
                 seriesColor="hsl(158 64% 38%)"
                 formatValue={(v) => v.toLocaleString()}
-                height={220}
+                height={240}
               />
             </ChartCard>
           </div>
-          <ChartCard title="Tenant Distribution" subtitle="Employee share by company">
+          <ChartCard title="Tenant Headcount Share" subtitle="Employee distribution by tenant">
             <DonutChart
               data={COMPANY_DISTRIBUTION}
               centerLabel={TOTAL_MOCK_EMPLOYEES.toLocaleString()}
@@ -213,27 +247,27 @@ export function SuperAdminDashboard() {
           </ChartCard>
 
           <div className="lg:col-span-2">
-            <ChartCard title="Monthly Payroll by Company" subtitle="August 2026 disbursements">
+            <ChartCard title="Monthly Payroll by Tenant" subtitle="August 2026 payroll disbursements">
               <PremiumBarChart
                 data={PAYROLL_BY_COMPANY}
                 seriesColor="hsl(17 82% 56%)"
                 formatValue={(v) => `₹${v.toFixed(0)}L`}
-                height={220}
+                height={240}
               />
             </ChartCard>
           </div>
-          <ChartCard title="Open Positions" subtitle={`${TOTAL_OPEN_POSITIONS} roles across ${MOCK_COMPANIES.length} companies`}>
-            <div className="space-y-2.5 mt-2">
+          <ChartCard title="Open Recruitment Positions" subtitle={`${TOTAL_OPEN_POSITIONS} active vacancies across ${MOCK_COMPANIES.length} companies`}>
+            <div className="space-y-3 mt-3">
               {[...MOCK_COMPANIES].sort((a, b) => b.openPositions - a.openPositions).map(c => (
                 <div key={c.id} className="flex items-center gap-3">
-                  <span className="w-20 shrink-0 truncate text-xs font-medium text-foreground">{c.name.split(' ')[0]}</span>
+                  <span className="w-24 shrink-0 truncate text-xs font-semibold text-foreground">{c.name}</span>
                   <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-series-5 transition-all"
+                      className="h-full rounded-full bg-emerald-500 transition-all"
                       style={{ width: `${(c.openPositions / TOTAL_OPEN_POSITIONS) * 100}%` }}
                     />
                   </div>
-                  <span className="w-5 shrink-0 text-right text-xs font-bold text-foreground tabular-nums">
+                  <span className="w-6 shrink-0 text-right text-xs font-bold text-foreground tabular-nums">
                     {c.openPositions}
                   </span>
                 </div>
@@ -243,21 +277,21 @@ export function SuperAdminDashboard() {
         </div>
       </div>
 
-      {/* ── Company Rankings Table ────────────────────────────────── */}
+      {/* ── Company Leaderboard ──────────────────────────────────── */}
       <div>
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <h2 className="text-base font-semibold text-foreground">Company Performance Leaderboard</h2>
-            <p className="text-xs text-muted-foreground">All {MOCK_COMPANIES.length} tenants ranked by health score</p>
+            <h2 className="text-lg font-bold text-foreground">Company Health Leaderboard</h2>
+            <p className="text-xs text-muted-foreground">All {MOCK_COMPANIES.length} tenant organizations ranked by health score, attendance &amp; growth</p>
           </div>
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="text-[11px]">Q3 2026</Badge>
-            <Button variant="outline" size="sm" className="gap-1.5">
-              <Download className="h-3.5 w-3.5" /> Export CSV
+            <Badge variant="outline" className="text-xs font-semibold">Q3 2026</Badge>
+            <Button variant="outline" size="sm" className="gap-1.5 font-semibold">
+              <Download className="h-3.5 w-3.5" /> Export Leaderboard
             </Button>
           </div>
         </div>
-        <div className="space-y-2">
+        <div className="space-y-3">
           {[...MOCK_COMPANIES]
             .sort((a, b) => b.healthScore - a.healthScore)
             .map((company, i) => (
@@ -266,31 +300,31 @@ export function SuperAdminDashboard() {
         </div>
       </div>
 
-      {/* ── Activity Feed ─────────────────────────────────────────── */}
+      {/* ── Activity Stream & Onboarded ──────────────────────────── */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* Recently Onboarded */}
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-elevation-low">
+        <div className="rounded-3xl border border-border bg-card p-6 shadow-elevation-low">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h2 className="text-base font-semibold text-foreground">Recently Onboarded</h2>
-              <p className="text-xs text-muted-foreground">Companies added in the last 30 days</p>
+              <h2 className="text-base font-bold text-foreground">Recently Onboarded Tenants</h2>
+              <p className="text-xs text-muted-foreground">Tenant organizations added in the last 30 days</p>
             </div>
           </div>
           <div className="space-y-3">
             {RECENTLY_ONBOARDED.map((company) => (
-              <div key={company.id} className="flex items-center gap-3 rounded-xl border border-border p-3 transition-colors hover:bg-muted/40">
+              <div key={company.id} className="flex items-center gap-3 rounded-2xl border border-border p-3.5 transition-colors hover:bg-muted/40">
                 <div
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-white"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xs font-bold text-white shadow-elevation-low"
                   style={{ background: `hsl(var(--${company.logoAccent}))` }}
                 >
                   {company.logoInitials}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-foreground truncate">{company.name}</p>
-                  <p className="text-xs text-muted-foreground">{company.industry} · {company.plan}</p>
+                  <p className="text-sm font-bold text-foreground truncate">{company.name}</p>
+                  <p className="text-xs text-muted-foreground">{company.industry} · {company.plan} Tier</p>
                 </div>
                 <div className="text-right shrink-0">
-                  <p className="text-sm font-bold tabular-nums text-foreground">{company.employees}</p>
+                  <p className="text-sm font-extrabold tabular-nums text-foreground">{company.employees}</p>
                   <p className="text-[10px] text-muted-foreground">employees</p>
                 </div>
               </div>
@@ -299,18 +333,18 @@ export function SuperAdminDashboard() {
         </div>
 
         {/* Activity Stream */}
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-elevation-low">
+        <div className="rounded-3xl border border-border bg-card p-6 shadow-elevation-low">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h2 className="text-base font-semibold text-foreground">Platform Activity Stream</h2>
-              <p className="text-xs text-muted-foreground">Real-time events across all tenants</p>
+              <h2 className="text-base font-bold text-foreground">Platform Real-Time Audit Stream</h2>
+              <p className="text-xs text-muted-foreground">Real-time system events across all tenants</p>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-status-good animate-pulse" />
-              <span className="text-xs font-medium text-status-good">Live</span>
+              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="text-xs font-bold text-emerald-600">Live</span>
             </div>
           </div>
-          <div className="max-h-72 overflow-y-auto scrollbar-thin pr-1">
+          <div className="max-h-80 overflow-y-auto scrollbar-thin pr-1">
             <ActivityFeed items={RECENT_ACTIVITY} />
           </div>
         </div>

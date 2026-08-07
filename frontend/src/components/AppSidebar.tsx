@@ -1,315 +1,208 @@
-import { Link, useLocation } from 'react-router-dom';
+import { useState } from 'react';
+import { useLocation, Link } from 'react-router-dom';
 import {
-  Building2, Users, LayoutDashboard, CalendarDays, FileText,
-  CreditCard, Network, UserSearch, BarChart3, ShieldAlert, User,
-  FolderCheck, Settings, UserCog, TrendingUp, ChevronLeft, ChevronRight,
-  LogOut, Sparkles,
+  Building2, Users, FileText, CreditCard, Settings,
+  ShieldAlert, LayoutDashboard, ChevronLeft, ChevronRight,
+  TrendingUp, CalendarDays, UserSearch, Network, FolderCheck,
+  Zap, Sparkles, User, FileSpreadsheet, Lock, HelpCircle
 } from 'lucide-react';
+import { useAuth } from '@/store/auth';
 import { cn } from '@/lib/utils';
-import { useAuth, type UserRole } from '@/store/auth';
-import {
-  Tooltip, TooltipContent, TooltipProvider, TooltipTrigger,
-} from '@/components/ui/tooltip';
+import { Badge } from '@/components/ui/badge';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface NavItem {
-  name: string;
+  label: string;
   path: string;
   icon: typeof LayoutDashboard;
-  roles: UserRole[];
   badge?: string;
+  badgeVariant?: 'emerald' | 'purple' | 'blue' | 'amber';
 }
 
-interface NavGroup {
-  label: string;
+interface NavSection {
+  title: string;
   items: NavItem[];
 }
 
-const SUPER_ADMIN_NAV: NavGroup[] = [
-  {
-    label: 'Platform',
-    items: [
-      { name: 'Dashboard', path: '/', icon: LayoutDashboard, roles: ['SUPER_ADMIN'] },
-      { name: 'Companies', path: '/companies', icon: Building2, roles: ['SUPER_ADMIN'] },
-      { name: 'Company Admins', path: '/company-admins', icon: UserCog, roles: ['SUPER_ADMIN'] },
-    ],
-  },
-  {
-    label: 'Analytics',
-    items: [
-      { name: 'Workforce', path: '/analytics/workforce', icon: Users, roles: ['SUPER_ADMIN'] },
-      { name: 'Payroll', path: '/analytics/payroll', icon: CreditCard, roles: ['SUPER_ADMIN'] },
-      { name: 'Growth', path: '/analytics/growth', icon: TrendingUp, roles: ['SUPER_ADMIN'] },
-    ],
-  },
-  {
-    label: 'Management',
-    items: [
-      { name: 'Audit Logs', path: '/audit-logs', icon: ShieldAlert, roles: ['SUPER_ADMIN'] },
-      { name: 'Reports', path: '/reports', icon: FileText, roles: ['SUPER_ADMIN'] },
-      { name: 'Settings', path: '/settings', icon: Settings, roles: ['SUPER_ADMIN'] },
-    ],
-  },
-];
-
-const COMPANY_ADMIN_NAV: NavGroup[] = [
-  {
-    label: 'Overview',
-    items: [
-      { name: 'Dashboard', path: '/', icon: LayoutDashboard, roles: ['COMPANY_ADMIN', 'HR'] },
-    ],
-  },
-  {
-    label: 'Workforce',
-    items: [
-      { name: 'Employees', path: '/directory', icon: Users, roles: ['COMPANY_ADMIN', 'HR'] },
-      { name: 'Departments', path: '/departments', icon: Network, roles: ['COMPANY_ADMIN', 'HR'] },
-      { name: 'Attendance', path: '/attendance', icon: CalendarDays, roles: ['COMPANY_ADMIN', 'HR'] },
-      { name: 'Leave Management', path: '/leaves', icon: FileText, roles: ['COMPANY_ADMIN', 'HR'] },
-    ],
-  },
-  {
-    label: 'Operations',
-    items: [
-      { name: 'Payroll', path: '/payroll', icon: CreditCard, roles: ['COMPANY_ADMIN', 'HR'] },
-      { name: 'Recruitment', path: '/recruitment', icon: UserSearch, roles: ['COMPANY_ADMIN', 'HR'] },
-    ],
-  },
-  {
-    label: 'Insights',
-    items: [
-      { name: 'Reports', path: '/reports', icon: BarChart3, roles: ['COMPANY_ADMIN', 'HR'] },
-      { name: 'Settings', path: '/settings', icon: Settings, roles: ['COMPANY_ADMIN', 'HR'] },
-    ],
-  },
-];
-
-const EMPLOYEE_NAV: NavGroup[] = [
-  {
-    label: '',
-    items: [
-      { name: 'Dashboard', path: '/', icon: LayoutDashboard, roles: ['EMPLOYEE'] },
-      { name: 'My Profile', path: '/my-profile', icon: User, roles: ['EMPLOYEE'] },
-      { name: 'Attendance', path: '/my-attendance', icon: CalendarDays, roles: ['EMPLOYEE'] },
-      { name: 'Leave', path: '/my-leaves', icon: FileText, roles: ['EMPLOYEE'] },
-      { name: 'Payslips', path: '/my-payslips', icon: CreditCard, roles: ['EMPLOYEE'] },
-      { name: 'Documents', path: '/my-documents', icon: FolderCheck, roles: ['EMPLOYEE'] },
-      { name: 'Settings', path: '/settings', icon: Settings, roles: ['EMPLOYEE'] },
-    ],
-  },
-];
-
-const ROLE_CONFIG: Record<string, {
-  brandName: string;
-  brandSub: string;
-  iconColor: string;
-  groups: NavGroup[];
-  accentText: string;
-}> = {
-  SUPER_ADMIN: {
-    brandName: 'HRMS',
-    brandSub: 'Super Admin',
-    iconColor: 'from-violet-500 to-indigo-600',
-    accentText: 'Platform Control',
-    groups: SUPER_ADMIN_NAV,
-  },
-  COMPANY_ADMIN: {
-    brandName: 'HRMS',
-    brandSub: 'Company Admin',
-    iconColor: 'from-primary to-emerald-600',
-    accentText: 'HR Console',
-    groups: COMPANY_ADMIN_NAV,
-  },
-  HR: {
-    brandName: 'HRMS',
-    brandSub: 'HR Manager',
-    iconColor: 'from-primary to-emerald-600',
-    accentText: 'HR Console',
-    groups: COMPANY_ADMIN_NAV,
-  },
-  EMPLOYEE: {
-    brandName: 'HRMS',
-    brandSub: 'Employee Portal',
-    iconColor: 'from-primary to-teal-600',
-    accentText: 'Self-Service',
-    groups: EMPLOYEE_NAV,
-  },
-};
-
-export function AppSidebar({
-  collapsed,
-  onToggle,
-}: {
-  collapsed: boolean;
-  onToggle: () => void;
-}) {
-  const { user, logout } = useAuth();
+export function AppSidebar() {
+  const { user } = useAuth();
   const location = useLocation();
+  const [collapsed, setCollapsed] = useState(false);
 
-  if (!user) return null;
+  const role = user?.role ?? 'EMPLOYEE';
 
-  const config = ROLE_CONFIG[user.role] ?? ROLE_CONFIG['EMPLOYEE']!;
-  const { brandName, brandSub, iconColor, groups } = config;
-
-  const initials = user.email?.slice(0, 2).toUpperCase() ?? 'U';
+  const sections: NavSection[] = [
+    {
+      title: 'Overview',
+      items: [
+        { label: 'Executive Dashboard', path: '/', icon: LayoutDashboard },
+        ...(role === 'SUPER_ADMIN'
+          ? [
+              { label: 'Tenant Companies', path: '/companies', icon: Building2, badge: '6', badgeVariant: 'purple' as const },
+              { label: 'Company Admins', path: '/company-admins', icon: Users },
+              { label: 'Platform Analytics', path: '/analytics/workforce', icon: TrendingUp },
+            ]
+          : []),
+      ],
+    },
+    {
+      title: 'Core HR',
+      items: [
+        { label: 'Directory', path: '/directory', icon: Users, badge: '268', badgeVariant: 'blue' as const },
+        { label: 'Departments', path: '/departments', icon: Network },
+        { label: 'Attendance', path: '/attendance', icon: CalendarDays },
+        { label: 'Leave Operations', path: '/leaves', icon: FileText, badge: '5', badgeVariant: 'amber' as const },
+        { label: 'Payroll & Compensation', path: '/payroll', icon: CreditCard },
+        { label: 'Recruitment Funnel', path: '/recruitment', icon: UserSearch, badge: '14', badgeVariant: 'emerald' as const },
+      ],
+    },
+    {
+      title: 'Self Service',
+      items: [
+        { label: 'My Profile', path: '/my-profile', icon: User },
+        { label: 'My Attendance', path: '/my-attendance', icon: CalendarDays },
+        { label: 'My Leave', path: '/my-leaves', icon: FileText },
+        { label: 'My Payslips', path: '/my-payslips', icon: CreditCard },
+        { label: 'My Documents', path: '/my-documents', icon: FolderCheck },
+      ],
+    },
+    {
+      title: 'Administration',
+      items: [
+        { label: 'Reports', path: '/reports', icon: FolderCheck },
+        ...(role === 'SUPER_ADMIN'
+          ? [{ label: 'Audit Logs', path: '/audit-logs', icon: ShieldAlert }]
+          : []),
+        { label: 'System Settings', path: '/settings', icon: Settings },
+      ],
+    },
+  ];
 
   return (
     <TooltipProvider delayDuration={200}>
       <aside
         className={cn(
-          'relative flex h-screen flex-col border-r bg-sidebar transition-[width] duration-200 ease-in-out',
-          'border-sidebar-border',
-          collapsed ? 'w-[72px]' : 'w-[240px]'
+          'relative flex flex-col border-r border-border bg-card shadow-elevation-low transition-all duration-300 ease-in-out select-none z-30',
+          collapsed ? 'w-20' : 'w-64'
         )}
       >
-        {/* ── Logo ─────────────────────────────────────────── */}
-        <div className={cn(
-          'flex h-16 shrink-0 items-center gap-3 border-b border-sidebar-border px-4',
-          collapsed && 'justify-center px-0'
-        )}>
-          <div className={cn(
-            'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-sm font-bold text-white shadow-elevation-medium',
-            iconColor
-          )}>
-            <Sparkles className="h-4 w-4" />
-          </div>
-          {!collapsed && (
-            <div className="flex flex-col truncate">
-              <span className="text-sm font-bold tracking-tight text-sidebar-foreground">
-                {brandName}
-              </span>
-              <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-widest">
-                {brandSub}
-              </span>
+        {/* ── Sidebar Header / Logo Branding ─────────────────────── */}
+        <div className="flex h-16 shrink-0 items-center justify-between border-b border-border px-4">
+          <Link to="/" className="flex items-center gap-3 overflow-hidden">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary via-teal-600 to-emerald-600 text-white shadow-elevation-medium font-extrabold text-lg">
+              H
             </div>
-          )}
+            {!collapsed && (
+              <div className="flex flex-col truncate">
+                <span className="text-base font-extrabold tracking-tight text-foreground leading-none">
+                  TeamHub <span className="text-primary font-bold text-xs">HRMS</span>
+                </span>
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mt-1">
+                  Enterprise Multi-Tenant
+                </span>
+              </div>
+            )}
+          </Link>
+
+          <button
+            onClick={() => setCollapsed(!collapsed)}
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground shadow-elevation-low hover:bg-muted hover:text-foreground transition-all"
+          >
+            {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+          </button>
         </div>
 
-        {/* ── Navigation ───────────────────────────────────── */}
-        <nav className="flex-1 overflow-y-auto py-4 scrollbar-thin">
-          {groups.map((group, gi) => (
-            <div key={gi} className={cn('mb-2', collapsed ? 'px-2' : 'px-3')}>
-              {!collapsed && group.label && (
-                <p className="mb-1.5 px-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/60">
-                  {group.label}
+        {/* ── Navigation Links ──────────────────────────────────── */}
+        <div className="flex-1 overflow-y-auto p-3 scrollbar-thin space-y-5">
+          {sections.map((sec) => (
+            <div key={sec.title} className="space-y-1">
+              {!collapsed && (
+                <p className="px-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 mb-1.5">
+                  {sec.title}
                 </p>
               )}
-              <div className="space-y-0.5">
-                {group.items.map((item) => {
-                  const Icon = item.icon;
-                  const isActive =
-                    location.pathname === item.path ||
-                    (item.path !== '/' && location.pathname.startsWith(item.path));
+              {sec.items.map((item) => {
+                const isActive =
+                  item.path === '/'
+                    ? location.pathname === '/'
+                    : location.pathname.startsWith(item.path);
+                const Icon = item.icon;
 
-                  const linkEl = (
-                    <Link
-                      key={item.name}
-                      to={item.path}
+                const linkContent = (
+                  <Link
+                    to={item.path}
+                    className={cn(
+                      'group relative flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold transition-all duration-200',
+                      isActive
+                        ? 'bg-primary/10 text-primary shadow-elevation-low font-bold'
+                        : 'text-muted-foreground hover:bg-muted/80 hover:text-foreground'
+                    )}
+                  >
+                    {/* Active Left Glow Bar */}
+                    {isActive && (
+                      <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-primary shadow-glow" />
+                    )}
+
+                    <Icon
                       className={cn(
-                        'group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150',
-                        collapsed && 'justify-center px-0 rounded-xl',
-                        isActive
-                          ? 'bg-accent text-accent-foreground font-semibold shadow-elevation-low'
-                          : 'text-sidebar-foreground/70 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground'
+                        'h-4.5 w-4.5 shrink-0 transition-transform group-hover:scale-110',
+                        isActive ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground'
                       )}
-                    >
-                      {isActive && !collapsed && (
-                        <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-primary" />
-                      )}
-                      <Icon
-                        className={cn(
-                          'h-4 w-4 shrink-0 transition-all duration-150',
-                          isActive ? 'text-primary' : 'text-sidebar-foreground/50 group-hover:text-sidebar-foreground'
-                        )}
-                      />
-                      {!collapsed && (
-                        <span className="truncate">{item.name}</span>
-                      )}
-                      {!collapsed && item.badge && (
-                        <span className="ml-auto rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-bold text-primary">
-                          {item.badge}
-                        </span>
-                      )}
-                    </Link>
-                  );
+                    />
 
-                  if (!collapsed) return <div key={item.name}>{linkEl}</div>;
+                    {!collapsed && (
+                      <span className="truncate flex-1">{item.label}</span>
+                    )}
+
+                    {!collapsed && item.badge && (
+                      <Badge
+                        variant={item.badgeVariant ?? 'emerald'}
+                        className="ml-auto text-[10px] px-1.5 py-0.2"
+                      >
+                        {item.badge}
+                      </Badge>
+                    )}
+                  </Link>
+                );
+
+                if (collapsed) {
                   return (
-                    <Tooltip key={item.name}>
-                      <TooltipTrigger asChild>{linkEl}</TooltipTrigger>
-                      <TooltipContent side="right" sideOffset={12} className="font-medium">
-                        {item.name}
+                    <Tooltip key={item.path}>
+                      <TooltipTrigger asChild>{linkContent}</TooltipTrigger>
+                      <TooltipContent side="right" className="font-semibold text-xs">
+                        {item.label}
                       </TooltipContent>
                     </Tooltip>
                   );
-                })}
-              </div>
+                }
+
+                return <div key={item.path}>{linkContent}</div>;
+              })}
             </div>
           ))}
-        </nav>
+        </div>
 
-        {/* ── User Profile Footer ───────────────────────────── */}
-        <div className="border-t border-sidebar-border p-3 space-y-1">
-          {/* User info */}
+        {/* ── Sidebar Footer / User Pro Card ────────────────────── */}
+        <div className="border-t border-border p-3">
           {!collapsed ? (
-            <div className="flex items-center gap-2.5 rounded-xl px-2 py-2">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-emerald-600 text-xs font-bold text-white shadow-elevation-low">
-                {initials}
-              </div>
-              <div className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-xs font-semibold text-sidebar-foreground">
-                  {user.email?.split('@')[0]}
-                </span>
-                <span className="truncate text-[10px] text-muted-foreground">
-                  {user.role.replace('_', ' ')}
-                </span>
+            <div className="rounded-2xl border border-border bg-muted/40 p-3 shadow-elevation-low flex items-center justify-between">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-teal-600 text-xs font-bold text-white shadow-elevation-low">
+                  {user?.email?.slice(0, 2).toUpperCase() ?? 'U'}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-bold text-foreground truncate">{user?.email?.split('@')[0]}</p>
+                  <p className="text-[10px] text-muted-foreground truncate">{user?.role?.replace('_', ' ')}</p>
+                </div>
               </div>
             </div>
-          ) : null}
-
-          {/* Collapse Toggle */}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                onClick={onToggle}
-                className={cn(
-                  'flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent/60 hover:text-sidebar-foreground',
-                  collapsed && 'justify-center px-0'
-                )}
-              >
-                {collapsed
-                  ? <ChevronRight className="h-4 w-4" />
-                  : (
-                    <>
-                      <ChevronLeft className="h-4 w-4" />
-                      <span>Collapse</span>
-                    </>
-                  )
-                }
-              </button>
-            </TooltipTrigger>
-            {collapsed && (
-              <TooltipContent side="right" sideOffset={12}>Expand Sidebar</TooltipContent>
-            )}
-          </Tooltip>
-
-          {/* Logout */}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                onClick={logout}
-                className={cn(
-                  'flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive',
-                  collapsed && 'justify-center px-0'
-                )}
-              >
-                <LogOut className="h-4 w-4 shrink-0" />
-                {!collapsed && <span>Sign Out</span>}
-              </button>
-            </TooltipTrigger>
-            {collapsed && (
-              <TooltipContent side="right" sideOffset={12}>Sign Out</TooltipContent>
-            )}
-          </Tooltip>
+          ) : (
+            <div className="flex justify-center">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-primary to-teal-600 text-xs font-bold text-white shadow-elevation-low">
+                {user?.email?.slice(0, 2).toUpperCase() ?? 'U'}
+              </div>
+            </div>
+          )}
         </div>
       </aside>
     </TooltipProvider>

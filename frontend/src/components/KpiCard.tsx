@@ -1,56 +1,27 @@
-import { type LucideIcon, TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import { TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
 
 interface KpiCardProps {
   label: string;
   value: string | number;
   icon: LucideIcon;
-  accent?: string;
+  accent?: 'series-1' | 'series-2' | 'series-3' | 'series-4' | 'series-5' | 'series-6' | 'series-7' | 'series-8';
   delta?: number;
   deltaLabel?: string;
   upIsGood?: boolean;
-  sparkline?: number[];
   className?: string;
-  sublabel?: string;
 }
 
-function MiniSparkline({ data, color }: { data: number[]; color: string }) {
-  if (!data || data.length < 2) return null;
-  const min = Math.min(...data);
-  const max = Math.max(...data);
-  const range = max - min || 1;
-  const w = 80;
-  const h = 32;
-  const points = data.map((v, i) => {
-    const x = (i / (data.length - 1)) * w;
-    const y = h - ((v - min) / range) * h;
-    return `${x},${y}`;
-  });
-  const pathD = `M ${points.join(' L ')}`;
-  const areaD = `M 0,${h} L ${points.join(' L ')} L ${w},${h} Z`;
-  return (
-    <svg width={w} height={h} className="overflow-visible">
-      <defs>
-        <linearGradient id={`spark-${color}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={color} stopOpacity="0.2" />
-          <stop offset="100%" stopColor={color} stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <path d={areaD} fill={`url(#spark-${color})`} />
-      <path d={pathD} fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-const ACCENT_MAP: Record<string, { icon: string; bg: string; sparkColor: string }> = {
-  'series-1': { icon: 'from-primary/20 to-primary/5', bg: 'text-primary', sparkColor: 'hsl(158 64% 38%)' },
-  'series-2': { icon: 'from-orange-500/20 to-orange-500/5', bg: 'text-orange-500', sparkColor: 'hsl(17 82% 56%)' },
-  'series-3': { icon: 'from-blue-500/20 to-blue-500/5', bg: 'text-blue-500', sparkColor: 'hsl(213 72% 52%)' },
-  'series-4': { icon: 'from-amber-500/20 to-amber-500/5', bg: 'text-amber-500', sparkColor: 'hsl(41 100% 46%)' },
-  'series-5': { icon: 'from-pink-500/20 to-pink-500/5', bg: 'text-pink-500', sparkColor: 'hsl(337 70% 64%)' },
-  'series-6': { icon: 'from-emerald-700/20 to-emerald-700/5', bg: 'text-emerald-700', sparkColor: 'hsl(158 80% 26%)' },
-  'series-7': { icon: 'from-violet-500/20 to-violet-500/5', bg: 'text-violet-500', sparkColor: 'hsl(249 48% 58%)' },
-  'series-8': { icon: 'from-red-500/20 to-red-500/5', bg: 'text-red-500', sparkColor: 'hsl(0 73% 59%)' },
+const ACCENT_STYLES: Record<string, { bg: string; iconBg: string; iconColor: string; border: string }> = {
+  'series-1': { bg: 'bg-emerald-500/5', iconBg: 'bg-emerald-500/10', iconColor: 'text-emerald-600 dark:text-emerald-400', border: 'hover:border-emerald-500/40' },
+  'series-2': { bg: 'bg-amber-500/5', iconBg: 'bg-amber-500/10', iconColor: 'text-amber-600 dark:text-amber-400', border: 'hover:border-amber-500/40' },
+  'series-3': { bg: 'bg-blue-500/5', iconBg: 'bg-blue-500/10', iconColor: 'text-blue-600 dark:text-blue-400', border: 'hover:border-blue-500/40' },
+  'series-4': { bg: 'bg-rose-500/5', iconBg: 'bg-rose-500/10', iconColor: 'text-rose-600 dark:text-rose-400', border: 'hover:border-rose-500/40' },
+  'series-5': { bg: 'bg-purple-500/5', iconBg: 'bg-purple-500/10', iconColor: 'text-purple-600 dark:text-purple-400', border: 'hover:border-purple-500/40' },
+  'series-6': { bg: 'bg-teal-500/5', iconBg: 'bg-teal-500/10', iconColor: 'text-teal-600 dark:text-teal-400', border: 'hover:border-teal-500/40' },
+  'series-7': { bg: 'bg-pink-500/5', iconBg: 'bg-pink-500/10', iconColor: 'text-pink-600 dark:text-pink-400', border: 'hover:border-pink-500/40' },
+  'series-8': { bg: 'bg-indigo-500/5', iconBg: 'bg-indigo-500/10', iconColor: 'text-indigo-600 dark:text-indigo-400', border: 'hover:border-indigo-500/40' },
 };
 
 export function KpiCard({
@@ -59,77 +30,58 @@ export function KpiCard({
   icon: Icon,
   accent = 'series-1',
   delta,
-  deltaLabel,
+  deltaLabel = 'vs last period',
   upIsGood = true,
-  sparkline,
   className,
-  sublabel,
 }: KpiCardProps) {
-  const colors = ACCENT_MAP[accent] ?? ACCENT_MAP['series-1']!;
-  const isPositive = (delta ?? 0) > 0;
-  const isNeutral = delta === undefined || delta === 0;
-  const isGood = upIsGood ? isPositive : !isPositive;
+  const isPositive = delta !== undefined && delta > 0;
+  const isNegative = delta !== undefined && delta < 0;
+  const isGood = delta !== undefined && ((isPositive && upIsGood) || (isNegative && !upIsGood));
+
+  const styles = ACCENT_STYLES[accent] ?? ACCENT_STYLES['series-1']!;
 
   return (
     <div
       className={cn(
-        'group relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-elevation-low',
-        'transition-all duration-200 hover:-translate-y-0.5 hover:shadow-elevation-medium',
+        'group relative flex flex-col justify-between rounded-3xl border border-border bg-card p-6 shadow-elevation-low transition-all duration-300 hover:-translate-y-1 hover:shadow-elevation-medium',
+        styles.border,
         className
       )}
     >
-      {/* Subtle gradient background glow */}
-      <div className={cn(
-        'pointer-events-none absolute -right-4 -top-4 h-20 w-20 rounded-full blur-2xl opacity-40',
-        `bg-gradient-to-br ${colors.icon}`
-      )} />
-
-      {/* Icon + Label */}
-      <div className="flex items-start justify-between">
-        <div className={cn(
-          'flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br shadow-elevation-low',
-          colors.icon
-        )}>
-          <Icon className={cn('h-5 w-5', colors.bg)} />
+      {/* Top Row: Label and Icon */}
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          {label}
+        </span>
+        <div className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition-transform group-hover:scale-110 shadow-elevation-low', styles.iconBg)}>
+          <Icon className={cn('h-5 w-5', styles.iconColor)} />
         </div>
-        {sparkline && sparkline.length > 1 && (
-          <div className="opacity-80">
-            <MiniSparkline data={sparkline} color={colors.sparkColor} />
-          </div>
-        )}
       </div>
 
-      {/* Value */}
-      <div>
-        <p className="text-xs font-medium text-muted-foreground">{label}</p>
-        <p className="mt-1 text-2xl font-bold tabular-nums text-foreground tracking-tight">
+      {/* Metric Display */}
+      <div className="mt-4 flex items-baseline justify-between gap-2">
+        <span className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl tabular-nums leading-none">
           {value}
-        </p>
-        {sublabel && (
-          <p className="mt-0.5 text-xs text-muted-foreground">{sublabel}</p>
-        )}
+        </span>
       </div>
 
-      {/* Delta */}
+      {/* Bottom Trend Badge */}
       {delta !== undefined && (
-        <div className="flex items-center gap-1.5">
-          {isNeutral ? (
-            <Minus className="h-3.5 w-3.5 text-muted-foreground" />
-          ) : isPositive ? (
-            <TrendingUp className={cn('h-3.5 w-3.5', isGood ? 'text-status-good' : 'text-status-critical')} />
-          ) : (
-            <TrendingDown className={cn('h-3.5 w-3.5', isGood ? 'text-status-good' : 'text-status-critical')} />
-          )}
-          <span className={cn(
-            'text-xs font-semibold',
-            isNeutral ? 'text-muted-foreground' :
-            isGood ? 'text-status-good' : 'text-status-critical'
-          )}>
-            {!isNeutral && (isPositive ? '+' : '')}{delta?.toFixed(1)}%
+        <div className="mt-4 flex items-center gap-2 pt-3 border-t border-border/60">
+          <span
+            className={cn(
+              'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold transition-all',
+              isGood
+                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+                : delta === 0
+                ? 'bg-muted text-muted-foreground border border-border'
+                : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'
+            )}
+          >
+            {isPositive ? <ArrowUpRight className="h-3.5 w-3.5" /> : isNegative ? <ArrowDownRight className="h-3.5 w-3.5" /> : null}
+            {delta > 0 ? `+${delta}%` : `${delta}%`}
           </span>
-          {deltaLabel && (
-            <span className="text-xs text-muted-foreground">{deltaLabel}</span>
-          )}
+          <span className="text-[11px] font-medium text-muted-foreground truncate">{deltaLabel}</span>
         </div>
       )}
     </div>

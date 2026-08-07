@@ -19,6 +19,30 @@ interface PremiumBarChartProps {
   stacked?: boolean;
 }
 
+function CustomTooltip({ active, payload, label, formatValue }: any) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div
+      style={{
+        borderRadius: 14,
+        background: 'hsl(var(--card))',
+        border: '1px solid hsl(var(--border))',
+        padding: '10px 14px',
+        boxShadow: '0 8px 24px -4px rgba(0,0,0,0.12)',
+        fontSize: 12,
+      }}
+    >
+      <p style={{ fontWeight: 700, color: 'hsl(var(--foreground))', marginBottom: 4 }}>{label}</p>
+      {payload.map((entry: any, i: number) => (
+        <p key={i} style={{ color: entry.fill ?? entry.color, fontWeight: 600 }}>
+          {entry.name !== 'value' ? `${entry.name}: ` : ''}
+          {formatValue ? formatValue(Number(entry.value)) : entry.value}
+        </p>
+      ))}
+    </div>
+  );
+}
+
 export function PremiumBarChart({
   data,
   seriesColor = 'hsl(158 64% 38%)',
@@ -28,41 +52,39 @@ export function PremiumBarChart({
   stacked,
 }: PremiumBarChartProps) {
   const rechartData = data.map((d) => ({ ...d, name: d.label }));
+  const maxVal = Math.max(...rechartData.map((d) => d.value));
 
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <ReBarChart data={rechartData} margin={{ top: 4, right: 4, bottom: 0, left: -16 }} barCategoryGap="35%">
-        <CartesianGrid strokeDasharray="3 3" stroke="hsl(150 12% 90%)" vertical={false} />
+      <ReBarChart data={rechartData} margin={{ top: 8, right: 8, bottom: 0, left: -10 }} barCategoryGap="30%">
+        <CartesianGrid
+          strokeDasharray="3 3"
+          stroke="hsl(var(--border))"
+          vertical={false}
+          strokeOpacity={0.6}
+        />
         <XAxis
           dataKey="name"
-          tick={{ fontSize: 11, fill: 'hsl(220 8% 55%)' }}
+          tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
           axisLine={false}
           tickLine={false}
           dy={6}
         />
         <YAxis
-          tick={{ fontSize: 11, fill: 'hsl(220 8% 55%)' }}
+          tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
           axisLine={false}
           tickLine={false}
           tickFormatter={formatValue}
           width={44}
         />
         <Tooltip
-          contentStyle={{
-            borderRadius: '12px',
-            border: '1px solid hsl(150 15% 88%)',
-            background: '#fff',
-            fontSize: 12,
-            boxShadow: '0 8px 24px -4px hsl(158 30% 12% / 0.12)',
-          }}
-          formatter={(val: any, name: any) => [formatValue ? formatValue(Number(val)) : val, name]}
-          labelStyle={{ fontWeight: 600, color: 'hsl(220 20% 12%)', marginBottom: 2 }}
-          cursor={{ fill: 'hsl(158 64% 38% / 0.06)' }}
+          content={<CustomTooltip formatValue={formatValue} />}
+          cursor={{ fill: 'hsl(var(--muted))', opacity: 0.5, radius: 8 }}
         />
         {multiSeries ? (
           <>
             <Legend
-              wrapperStyle={{ fontSize: 11, color: 'hsl(220 8% 55%)', paddingTop: 8 }}
+              wrapperStyle={{ fontSize: 11, color: 'hsl(var(--muted-foreground))', paddingTop: 8 }}
               iconSize={8}
               iconType="circle"
             />
@@ -72,8 +94,11 @@ export function PremiumBarChart({
                 dataKey={s.key}
                 name={s.name}
                 fill={s.color}
-                radius={stacked ? undefined : [4, 4, 0, 0]}
+                radius={stacked ? undefined : [6, 6, 0, 0]}
                 stackId={stacked ? 'stack' : undefined}
+                isAnimationActive={true}
+                animationDuration={700}
+                animationEasing="ease-out"
               />
             ))}
           </>
@@ -81,15 +106,21 @@ export function PremiumBarChart({
           <Bar
             dataKey="value"
             fill={seriesColor}
-            radius={[4, 4, 0, 0]}
+            radius={[6, 6, 0, 0]}
+            isAnimationActive={true}
+            animationDuration={700}
+            animationEasing="ease-out"
           >
-            {rechartData.map((_, i) => (
-              <Cell
-                key={i}
-                fill={seriesColor}
-                fillOpacity={0.85 + (i % 2 === 0 ? 0.15 : 0)}
-              />
-            ))}
+            {rechartData.map((entry, i) => {
+              const intensity = 0.55 + (entry.value / maxVal) * 0.45;
+              return (
+                <Cell
+                  key={i}
+                  fill={seriesColor}
+                  fillOpacity={intensity}
+                />
+              );
+            })}
           </Bar>
         )}
       </ReBarChart>
