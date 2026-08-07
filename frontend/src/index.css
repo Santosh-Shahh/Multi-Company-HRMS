@@ -1,164 +1,312 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 40 20% 98%;
-    --foreground: 0 0% 4%;
+    /* ── Core Palette (TeamHub green/teal) ─────────────────────── */
+    --background: 150 30% 97%;
+    --foreground: 220 20% 12%;
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 4%;
+    --card-foreground: 220 20% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 4%;
-    --primary: 214 68% 51%;
+    --popover-foreground: 220 20% 12%;
+    --primary: 158 64% 38%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 45 20% 95%;
-    --secondary-foreground: 0 0% 15%;
-    --muted: 45 15% 95%;
-    --muted-foreground: 40 4% 53%;
-    --accent: 214 68% 96%;
-    --accent-foreground: 214 68% 30%;
+    --secondary: 150 20% 94%;
+    --secondary-foreground: 220 20% 20%;
+    --muted: 150 15% 94%;
+    --muted-foreground: 220 8% 52%;
+    --accent: 158 60% 94%;
+    --accent-foreground: 158 64% 28%;
     --destructive: 2 68% 56%;
     --destructive-foreground: 0 0% 100%;
-    --border: 40 12% 88%;
-    --input: 40 12% 88%;
-    --ring: 214 68% 51%;
-    --radius: 0.75rem;
+    --border: 150 15% 88%;
+    --input: 150 15% 88%;
+    --ring: 158 64% 38%;
+    --radius: 0.875rem;
 
-    --sidebar-background: 0 0% 7%;
-    --sidebar-foreground: 40 8% 78%;
-    --sidebar-primary: 214 68% 51%;
+    /* ── Sidebar (light white sidebar — TeamHub style) ─────────── */
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 220 15% 30%;
+    --sidebar-primary: 158 64% 38%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 0 0% 13%;
-    --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 0 0% 16%;
-    --sidebar-ring: 214 68% 51%;
+    --sidebar-accent: 158 55% 94%;
+    --sidebar-accent-foreground: 158 64% 28%;
+    --sidebar-border: 150 15% 90%;
+    --sidebar-ring: 158 64% 38%;
 
-    /* Data-viz roles: light mode (see dataviz skill palette.md) */
-    --chart-surface: 60 14% 99%;
-    --chart-text-primary: 0 0% 4%;
-    --chart-text-secondary: 45 3% 31%;
-    --chart-text-muted: 45 3% 52%;
-    --chart-grid: 53 12% 87%;
-    --chart-baseline: 55 9% 74%;
-    --series-1: 213 68% 50%;
+    /* ── Data-viz roles ─────────────────────────────────────────── */
+    --chart-surface: 0 0% 100%;
+    --chart-text-primary: 220 20% 12%;
+    --chart-text-secondary: 220 8% 38%;
+    --chart-text-muted: 220 6% 58%;
+    --chart-grid: 150 12% 90%;
+    --chart-baseline: 150 10% 82%;
+
+    /* Primary series — green anchor */
+    --series-1: 158 64% 38%;
     --series-2: 17 82% 56%;
-    --series-3: 159 73% 40%;
+    --series-3: 213 72% 52%;
     --series-4: 41 100% 46%;
-    --series-5: 337 70% 70%;
-    --series-6: 120 100% 26%;
-    --series-7: 249 48% 44%;
+    --series-5: 337 70% 64%;
+    --series-6: 158 80% 26%;
+    --series-7: 249 48% 58%;
     --series-8: 0 73% 59%;
-    --status-good: 120 86% 34%;
+
+    --status-good: 158 64% 38%;
     --status-warning: 41 96% 54%;
     --status-serious: 17 79% 64%;
     --status-critical: 0 61% 52%;
 
-    --shadow-color: 40 10% 15%;
+    --shadow-color: 158 30% 12%;
   }
 }
 
-/*
- * Deliberately outside @layer base: this Tailwind/PostCSS toolchain drops
- * non-:root selectors declared inside @layer base (reproduced in isolation
- * with a two-rule minimal case — not specific to this file's content). CSS
- * custom-property overrides don't need to participate in the cascade layer
- * anyway, so the rule stands on its own.
- */
+/* Dark mode override */
 .dark {
-    --background: 0 0% 5%;
-    --foreground: 0 0% 100%;
-    --card: 0 0% 8%;
-    --card-foreground: 0 0% 100%;
-    --popover: 0 0% 8%;
-    --popover-foreground: 0 0% 100%;
-    --primary: 214 78% 58%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 0 0% 13%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 0 0% 13%;
-    --muted-foreground: 40 8% 76%;
-    --accent: 214 40% 18%;
-    --accent-foreground: 214 78% 78%;
-    --destructive: 0 63% 60%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 17%;
-    --input: 0 0% 17%;
-    --ring: 214 78% 58%;
+  --background: 220 20% 8%;
+  --foreground: 0 0% 96%;
+  --card: 220 18% 11%;
+  --card-foreground: 0 0% 96%;
+  --popover: 220 18% 11%;
+  --popover-foreground: 0 0% 96%;
+  --primary: 158 60% 44%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 220 15% 16%;
+  --secondary-foreground: 0 0% 90%;
+  --muted: 220 15% 16%;
+  --muted-foreground: 220 8% 62%;
+  --accent: 158 40% 18%;
+  --accent-foreground: 158 60% 72%;
+  --destructive: 0 63% 60%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 220 15% 20%;
+  --input: 220 15% 20%;
+  --ring: 158 60% 44%;
 
-    --sidebar-background: 0 0% 5%;
-    --sidebar-foreground: 40 8% 78%;
-    --sidebar-primary: 214 78% 58%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 0 0% 13%;
-    --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 0 0% 16%;
-    --sidebar-ring: 214 78% 58%;
+  --sidebar-background: 220 20% 8%;
+  --sidebar-foreground: 220 8% 72%;
+  --sidebar-primary: 158 60% 44%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 158 30% 16%;
+  --sidebar-accent-foreground: 158 60% 72%;
+  --sidebar-border: 220 15% 16%;
+  --sidebar-ring: 158 60% 44%;
 
-    --chart-surface: 60 2% 10%;
-    --chart-text-primary: 0 0% 100%;
-    --chart-text-secondary: 55 9% 74%;
-    --chart-text-muted: 45 3% 52%;
-    --chart-grid: 60 2% 17%;
-    --chart-baseline: 60 3% 21%;
-    --series-1: 213 77% 56%;
-    --series-2: 17 70% 50%;
-    --series-3: 159 73% 36%;
-    --series-4: 40 100% 39%;
-    --series-5: 338 61% 58%;
-    --series-6: 120 100% 26%;
-    --series-7: 247 69% 72%;
-    --series-8: 0 72% 65%;
-    --status-good: 120 86% 34%;
-    --status-warning: 41 96% 54%;
-    --status-serious: 17 79% 64%;
-    --status-critical: 0 61% 52%;
+  --chart-surface: 220 18% 11%;
+  --chart-text-primary: 0 0% 96%;
+  --chart-text-secondary: 220 8% 72%;
+  --chart-text-muted: 220 6% 52%;
+  --chart-grid: 220 15% 20%;
+  --chart-baseline: 220 12% 24%;
 
-    --shadow-color: 0 0% 0%;
+  --series-1: 158 60% 48%;
+  --series-2: 17 70% 58%;
+  --series-3: 213 68% 58%;
+  --series-4: 40 100% 50%;
+  --series-5: 338 61% 64%;
+  --series-6: 158 70% 38%;
+  --series-7: 247 69% 72%;
+  --series-8: 0 72% 65%;
+  --status-good: 158 60% 48%;
+  --status-warning: 41 96% 54%;
+  --status-serious: 17 79% 64%;
+  --status-critical: 0 61% 52%;
+
+  --shadow-color: 0 0% 0%;
 }
 
 @layer base {
   * {
     @apply border-border;
   }
+  html {
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  }
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 }
 
 @layer utilities {
+  /* ── Shadows ───────────────────────────────────────────────── */
   .shadow-elevation-low {
     box-shadow:
-      0 1px 2px -1px hsl(var(--shadow-color) / 0.08),
-      0 1px 1px -1px hsl(var(--shadow-color) / 0.04);
+      0 1px 2px -1px hsl(var(--shadow-color) / 0.06),
+      0 1px 4px -1px hsl(var(--shadow-color) / 0.04);
   }
   .shadow-elevation-medium {
     box-shadow:
-      0 4px 12px -4px hsl(var(--shadow-color) / 0.10),
-      0 2px 6px -3px hsl(var(--shadow-color) / 0.08),
-      0 1px 2px -1px hsl(var(--shadow-color) / 0.06);
+      0 4px 16px -4px hsl(var(--shadow-color) / 0.08),
+      0 2px 6px -3px hsl(var(--shadow-color) / 0.06),
+      0 1px 2px -1px hsl(var(--shadow-color) / 0.04);
   }
   .shadow-elevation-high {
     box-shadow:
-      0 16px 32px -8px hsl(var(--shadow-color) / 0.16),
-      0 8px 16px -6px hsl(var(--shadow-color) / 0.10),
-      0 2px 4px -1px hsl(var(--shadow-color) / 0.06);
+      0 16px 40px -8px hsl(var(--shadow-color) / 0.14),
+      0 8px 20px -6px hsl(var(--shadow-color) / 0.08),
+      0 2px 4px -1px hsl(var(--shadow-color) / 0.04);
   }
+  .shadow-card {
+    box-shadow:
+      0 0 0 1px hsl(var(--border)),
+      0 2px 8px -2px hsl(var(--shadow-color) / 0.07),
+      0 1px 2px -1px hsl(var(--shadow-color) / 0.04);
+  }
+  .shadow-card-hover {
+    box-shadow:
+      0 0 0 1px hsl(var(--primary) / 0.2),
+      0 8px 24px -4px hsl(var(--shadow-color) / 0.12),
+      0 2px 6px -2px hsl(var(--shadow-color) / 0.08);
+  }
+
+  /* ── Glassmorphism ─────────────────────────────────────────── */
+  .glass {
+    backdrop-filter: blur(16px) saturate(180%);
+    background-color: hsl(0 0% 100% / 0.85);
+    border: 1px solid hsl(0 0% 100% / 0.18);
+  }
+  .glass-dark {
+    backdrop-filter: blur(16px) saturate(180%);
+    background-color: hsl(220 18% 11% / 0.88);
+    border: 1px solid hsl(0 0% 100% / 0.06);
+  }
+
+  /* ── Background patterns ───────────────────────────────────── */
   .bg-grid-fade {
     background-image: radial-gradient(circle at 1px 1px, hsl(var(--border)) 1px, transparent 0);
     background-size: 20px 20px;
   }
+  .bg-dots {
+    background-image: radial-gradient(circle, hsl(var(--border)) 1px, transparent 0);
+    background-size: 16px 16px;
+  }
+
+  /* ── Gradient text ─────────────────────────────────────────── */
+  .text-gradient-green {
+    background: linear-gradient(135deg, hsl(158 64% 32%) 0%, hsl(158 72% 48%) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ── Scrollbar ─────────────────────────────────────────────── */
   .scrollbar-thin {
     scrollbar-width: thin;
     scrollbar-color: hsl(var(--border)) transparent;
   }
   .scrollbar-thin::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 4px;
+    height: 4px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
   }
   .scrollbar-thin::-webkit-scrollbar-thumb {
     background-color: hsl(var(--border));
     border-radius: 999px;
   }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background-color: hsl(var(--muted-foreground) / 0.4);
+  }
+
+  /* ── Transitions ───────────────────────────────────────────── */
+  .transition-card {
+    @apply transition-all duration-200 ease-out;
+  }
+
+  /* ── Series color fills ────────────────────────────────────── */
+  .bg-series-1 { background-color: hsl(var(--series-1)); }
+  .bg-series-2 { background-color: hsl(var(--series-2)); }
+  .bg-series-3 { background-color: hsl(var(--series-3)); }
+  .bg-series-4 { background-color: hsl(var(--series-4)); }
+  .bg-series-5 { background-color: hsl(var(--series-5)); }
+  .bg-series-6 { background-color: hsl(var(--series-6)); }
+  .bg-series-7 { background-color: hsl(var(--series-7)); }
+  .bg-series-8 { background-color: hsl(var(--series-8)); }
+
+  .text-series-1 { color: hsl(var(--series-1)); }
+  .text-series-2 { color: hsl(var(--series-2)); }
+  .text-series-3 { color: hsl(var(--series-3)); }
+  .text-series-4 { color: hsl(var(--series-4)); }
+  .text-series-5 { color: hsl(var(--series-5)); }
+  .text-series-6 { color: hsl(var(--series-6)); }
+  .text-series-7 { color: hsl(var(--series-7)); }
+  .text-series-8 { color: hsl(var(--series-8)); }
+
+  .bg-status-good { background-color: hsl(var(--status-good)); }
+  .bg-status-warning { background-color: hsl(var(--status-warning)); }
+  .bg-status-serious { background-color: hsl(var(--status-serious)); }
+  .bg-status-critical { background-color: hsl(var(--status-critical)); }
+
+  .text-status-good { color: hsl(var(--status-good)); }
+  .text-status-warning { color: hsl(var(--status-warning)); }
+  .text-status-serious { color: hsl(var(--status-serious)); }
+  .text-status-critical { color: hsl(var(--status-critical)); }
+
+  /* ── Recharts overrides ────────────────────────────────────── */
+  .recharts-default-tooltip {
+    @apply !rounded-xl !border-border !bg-card !shadow-elevation-high;
+  }
+  .recharts-tooltip-label {
+    @apply !text-sm !font-semibold !text-foreground;
+  }
+  .recharts-tooltip-item {
+    @apply !text-xs !text-muted-foreground;
+  }
+  .recharts-cartesian-axis-tick-value {
+    @apply fill-muted-foreground text-xs;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+  }
+  .recharts-legend-item-text {
+    @apply !text-xs !text-muted-foreground;
+  }
+
+  /* ── Keyframe animations ───────────────────────────────────── */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slideInRight {
+    from { opacity: 0; transform: translateX(20px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  @keyframes shimmer {
+    0%   { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  .animate-fade-in-up {
+    animation: fadeInUp 0.35s ease-out both;
+  }
+  .animate-slide-in-right {
+    animation: slideInRight 0.3s ease-out both;
+  }
+  .animate-scale-in {
+    animation: scaleIn 0.2s ease-out both;
+  }
+  .animate-shimmer {
+    background: linear-gradient(90deg, transparent, hsl(var(--muted-foreground) / 0.08), transparent);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s ease-in-out infinite;
+  }
+
+  /* ── Stagger delays ────────────────────────────────────────── */
+  .stagger-1 { animation-delay: 0.05s; }
+  .stagger-2 { animation-delay: 0.10s; }
+  .stagger-3 { animation-delay: 0.15s; }
+  .stagger-4 { animation-delay: 0.20s; }
+  .stagger-5 { animation-delay: 0.25s; }
+  .stagger-6 { animation-delay: 0.30s; }
 }
