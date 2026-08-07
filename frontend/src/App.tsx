@@ -103,12 +103,49 @@ function App() {
               }
             />
 
-            {/* Company HR / Shared Management Routes */}
-            <Route path="directory" element={<Directory />} />
-            <Route path="departments" element={<Departments />} />
-            <Route path="attendance" element={<Attendance />} />
-            <Route path="leaves" element={<Leaves />} />
-            <Route path="payroll" element={<Payroll />} />
+            {/* Company HR / Shared Management Routes — EMPLOYEE has dedicated
+                self-service equivalents (My Attendance, My Leaves, My Payslips)
+                so these company-wide management views are HR/Admin-only. */}
+            <Route
+              path="directory"
+              element={
+                <RequireRole roles={['SUPER_ADMIN', 'COMPANY_ADMIN', 'HR']}>
+                  <Directory />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="departments"
+              element={
+                <RequireRole roles={['SUPER_ADMIN', 'COMPANY_ADMIN', 'HR']}>
+                  <Departments />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="attendance"
+              element={
+                <RequireRole roles={['SUPER_ADMIN', 'COMPANY_ADMIN', 'HR']}>
+                  <Attendance />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="leaves"
+              element={
+                <RequireRole roles={['SUPER_ADMIN', 'COMPANY_ADMIN', 'HR']}>
+                  <Leaves />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="payroll"
+              element={
+                <RequireRole roles={['SUPER_ADMIN', 'COMPANY_ADMIN', 'HR']}>
+                  <Payroll />
+                </RequireRole>
+              }
+            />
             <Route
               path="recruitment"
               element={

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useAuth, type UserRole } from '../store/auth';
+import { useAuth } from '../store/auth';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { Button } from '../components/ui/button';
@@ -17,88 +17,43 @@ export default function Login() {
   const login = useAuth((state) => state.login);
   const navigate = useNavigate();
 
-  /**
-   * Demo buttons intentionally skip the real backend entirely and log in
-   * with mock data straight away. They used to reuse `executeAuth` (which
-   * tries the live API first with a hardcoded "demo123" password), but that
-   * password doesn't match any seeded account, so the backend always
-   * rejected it with 401 — and the axios response interceptor's hard
-   * `window.location.href` redirect on 401 would then race the fallback
-   * mock-login code and usually win, bouncing the user straight back to
-   * /login. Going directly to mock auth avoids the live call, the always-401,
-   * and the redirect race in one move.
-   */
-  const handleDemoLogin = (demoEmail: string, demoRole: UserRole) => {
-    setEmail(demoEmail);
-    setPassword('demo123');
-    setError('');
-    const mockAuth = getMockUserForEmail(demoEmail, demoRole);
-    login(mockAuth.token, mockAuth.user);
-    navigate('/');
+  // Quick Demo Login buttons are only shown when explicitly enabled — never
+  // on by default, so a real deployment doesn't ship a path that implies
+  // credential-free access. When enabled, they call the real login endpoint
+  // with the seeded demo accounts' actual passwords: a genuine JWT comes
+  // back, so every subsequent API call works exactly as if the user had
+  // typed their credentials in by hand.
+  const DEMO_AUTH_ENABLED = import.meta.env.VITE_ENABLE_DEMO_AUTH === 'true';
+
+  const DEMO_ACCOUNTS: Record<string, string> = {
+    'super@hrms.com': 'admin123',
+    'hr@acme.com': 'hr123456',
+    'john@acme.com': 'emp123',
   };
 
-  const getMockUserForEmail = (inputEmail: string, forcedRole?: UserRole) => {
-    const emailLower = inputEmail.toLowerCase().trim();
-    let role: UserRole = forcedRole || 'SUPER_ADMIN';
-    let companyId: string | null = null;
-    let companyName: string | null = 'All Companies';
-
-    if (emailLower.includes('super') || role === 'SUPER_ADMIN') {
-      role = 'SUPER_ADMIN';
-      companyId = null;
-      companyName = 'All Companies';
-    } else if (emailLower.includes('hr') || emailLower.includes('admin') || role === 'COMPANY_ADMIN') {
-      role = 'COMPANY_ADMIN';
-      companyId = 'acme';
-      companyName = 'Acme Corp';
-    } else {
-      role = 'EMPLOYEE';
-      companyId = 'acme';
-      companyName = 'Acme Corp';
-    }
-
-    return {
-      token: 'demo-jwt-token-' + Date.now(),
-      user: {
-        id: 'user-' + Date.now(),
-        email: inputEmail,
-        role,
-        companyId,
-        companyName,
-      },
-    };
-  };
-
-  const executeAuth = async (inputEmail: string, forcedRole?: UserRole) => {
+  const executeAuth = async (inputEmail: string, inputPassword: string) => {
     setError('');
     setLoading(true);
 
     try {
-      // Attempt real backend login with a 2.5s timeout
-      const res = await api.post(
-        '/auth/login', 
-        { email: inputEmail, password: password || 'admin123' },
-        { timeout: 2500 }
-      );
+      const res = await api.post('/auth/login', { email: inputEmail, password: inputPassword });
       if (res.data?.token && res.data?.user) {
         login(res.data.token, res.data.user);
         navigate('/');
         return;
       }
     } catch (err: any) {
-      // If backend explicitly returned 401 / 403 error message from live API:
-      if (err.response?.data?.error) {
-        setError(err.response.data.error);
-        setLoading(false);
-        return;
-      }
+      setError(err.response?.data?.error || 'Unable to reach the server. Please try again.');
+    } finally {
+      setLoading(false);
     }
+  };
 
-    // Fallback: If backend is unreachable or running in demo preview mode
-    const mockAuth = getMockUserForEmail(inputEmail, forcedRole);
-    login(mockAuth.token, mockAuth.user);
-    setLoading(false);
-    navigate('/');
+  const handleDemoLogin = (demoEmail: string) => {
+    if (!DEMO_AUTH_ENABLED) return;
+    setEmail(demoEmail);
+    setPassword(DEMO_ACCOUNTS[demoEmail] ?? '');
+    executeAuth(demoEmail, DEMO_ACCOUNTS[demoEmail] ?? '');
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -107,7 +62,7 @@ export default function Login() {
       setError('Please enter your email');
       return;
     }
-    executeAuth(email);
+    executeAuth(email, password);
   };
 
   return (
@@ -152,46 +107,48 @@ export default function Login() {
               />
             </div>
 
-            {/* Quick Demo Access Buttons */}
-            <div className="pt-2">
-              <div className="flex items-center gap-1.5 mb-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                Quick Demo Logins
-              </div>
-              <div className="grid grid-cols-3 gap-2">
-                <Button 
-                  type="button" 
-                  variant="outline" 
-                  size="sm" 
-                  className="h-auto py-2 flex flex-col items-center justify-center text-xs gap-1 hover:border-primary/50"
-                  onClick={() => handleDemoLogin('super@hrms.com', 'SUPER_ADMIN')}
-                >
-                  <ShieldCheck className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                  <span className="font-semibold">Super Admin</span>
-                </Button>
+            {/* Quick Demo Access Buttons — only shown when demo auth is explicitly enabled */}
+            {DEMO_AUTH_ENABLED && (
+              <div className="pt-2">
+                <div className="flex items-center gap-1.5 mb-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                  Quick Demo Logins
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-auto py-2 flex flex-col items-center justify-center text-xs gap-1 hover:border-primary/50"
+                    onClick={() => handleDemoLogin('super@hrms.com')}
+                  >
+                    <ShieldCheck className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                    <span className="font-semibold">Super Admin</span>
+                  </Button>
 
-                <Button 
-                  type="button" 
-                  variant="outline" 
-                  size="sm" 
-                  className="h-auto py-2 flex flex-col items-center justify-center text-xs gap-1 hover:border-primary/50"
-                  onClick={() => handleDemoLogin('hr@acme.com', 'COMPANY_ADMIN')}
-                >
-                  <Building2 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                  <span className="font-semibold">Company HR</span>
-                </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-auto py-2 flex flex-col items-center justify-center text-xs gap-1 hover:border-primary/50"
+                    onClick={() => handleDemoLogin('hr@acme.com')}
+                  >
+                    <Building2 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                    <span className="font-semibold">Company HR</span>
+                  </Button>
 
-                <Button 
-                  type="button" 
-                  variant="outline" 
-                  size="sm" 
-                  className="h-auto py-2 flex flex-col items-center justify-center text-xs gap-1 hover:border-primary/50"
-                  onClick={() => handleDemoLogin('john@acme.com', 'EMPLOYEE')}
-                >
-                  <UserIcon className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  <span className="font-semibold">Employee</span>
-                </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-auto py-2 flex flex-col items-center justify-center text-xs gap-1 hover:border-primary/50"
+                    onClick={() => handleDemoLogin('john@acme.com')}
+                  >
+                    <UserIcon className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                    <span className="font-semibold">Employee</span>
+                  </Button>
+                </div>
               </div>
-            </div>
+            )}
           </CardContent>
 
           <CardFooter className="pt-2">

@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { Role } from '@prisma/client';
+import { JWT_SECRET } from '../utils/env';
 
 export const requireAuth = (req: Request, res: Response, next: NextFunction) => {
   const authHeader = req.headers.authorization;
@@ -12,10 +13,11 @@ export const requireAuth = (req: Request, res: Response, next: NextFunction) => 
   const token = authHeader.split(' ')[1];
 
   try {
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET || 'fallback_secret_do_not_use_in_prod'
-    ) as { userId: string; role: Role; companyId: string | null };
+    const decoded = jwt.verify(token, JWT_SECRET) as {
+      userId: string;
+      role: Role;
+      companyId: string | null;
+    };
 
     req.user = decoded;
     next();

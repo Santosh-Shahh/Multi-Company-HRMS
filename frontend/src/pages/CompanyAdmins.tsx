@@ -83,6 +83,7 @@ export default function CompanyAdmins() {
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           className="pl-9"
+          aria-label="Search company admins by name, email, or company"
           placeholder="Search by name, email, or company…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}

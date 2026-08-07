@@ -85,13 +85,13 @@ export default function MyProfile() {
             </div>
 
             <div className="mt-4 flex items-center justify-center gap-3 pt-4 border-t border-border w-full">
-              <button className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-muted-foreground hover:text-primary transition-colors">
+              <button aria-label="Visit website" className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-muted-foreground hover:text-primary transition-colors">
                 <Globe className="h-4 w-4" />
               </button>
-              <button className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-muted-foreground hover:text-primary transition-colors">
+              <button aria-label="Send email" className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-muted-foreground hover:text-primary transition-colors">
                 <Mail className="h-4 w-4" />
               </button>
-              <button className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-muted-foreground hover:text-primary transition-colors">
+              <button aria-label="Share profile" className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-muted-foreground hover:text-primary transition-colors">
                 <Share2 className="h-4 w-4" />
               </button>
             </div>

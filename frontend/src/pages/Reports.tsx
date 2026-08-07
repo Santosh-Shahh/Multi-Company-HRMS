@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '@/store/auth';
 import {
   Users, CalendarDays, Wallet, UserSearch, Network, TrendingUp, Download, FileBarChart2
@@ -65,10 +65,17 @@ export default function Reports() {
   const { user } = useAuth();
   const isSuperAdmin = user?.role === 'SUPER_ADMIN';
   const [exporting, setExporting] = useState<string | null>(null);
+  const exportTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (exportTimerRef.current) clearTimeout(exportTimerRef.current);
+    };
+  }, []);
 
   const handleExportAll = () => {
     setExporting('all');
-    setTimeout(() => setExporting(null), 1200);
+    exportTimerRef.current = setTimeout(() => setExporting(null), 1200);
   };
 
   return (

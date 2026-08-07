@@ -40,6 +40,7 @@ export default function Leaves() {
   const [endDate, setEndDate] = useState(todayISO());
   const [reason, setReason] = useState('');
   const [error, setError] = useState('');
+  const [actionError, setActionError] = useState('');
 
   const isPrivileged = user?.role === 'COMPANY_ADMIN' || user?.role === 'HR';
 
@@ -72,11 +73,13 @@ export default function Leaves() {
     mutationFn: async ({ id, status }: { id: string; status: 'APPROVED' | 'REJECTED' }) =>
       (await api.patch(`/leaves/${id}/decision`, { status })).data,
     onSuccess: invalidate,
+    onError: (err) => setActionError(errorMessage(err)),
   });
 
   const cancel = useMutation({
     mutationFn: async (id: string) => (await api.delete(`/leaves/${id}`)).data,
     onSuccess: invalidate,
+    onError: (err) => setActionError(errorMessage(err)),
   });
 
   const closeDialog = () => {
@@ -102,6 +105,15 @@ export default function Leaves() {
           <Plus className="h-4 w-4" /> Apply for Leave
         </Button>
       </div>
+
+      {actionError && (
+        <div className="flex items-center justify-between rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-2.5 text-sm text-destructive">
+          <span>{actionError}</span>
+          <button onClick={() => setActionError('')} className="text-xs font-semibold hover:underline">
+            Dismiss
+          </button>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div className="rounded-2xl border border-border bg-card p-4 shadow-elevation-low flex items-center gap-3">
@@ -222,7 +234,7 @@ export default function Leaves() {
                     <TableCell className="font-semibold text-foreground">
                       {request.employee
                         ? `${request.employee.firstName} ${request.employee.lastName}`
-                        : 'Priya Sharma'}
+                        : '—'}
                     </TableCell>
                   )}
                   <TableCell className="text-muted-foreground text-sm">{titleCase(request.leaveType)}</TableCell>

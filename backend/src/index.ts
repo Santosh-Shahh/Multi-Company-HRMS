@@ -1,9 +1,14 @@
 import 'express-async-errors';
+// Loads .env and validates required env vars (e.g. JWT_SECRET), throwing
+// before anything else can start if they're missing. Must be the first
+// import: ES import side effects run before any plain statement in this
+// file, so this can't be done via a later dotenv.config() call here.
+import './utils/env';
+
 import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
-import dotenv from 'dotenv';
 import { ZodError } from 'zod';
 import { Prisma } from '@prisma/client';
 import authRoutes from './routes/auth.routes';
@@ -16,14 +21,24 @@ import payrollRoutes from './routes/payroll.routes';
 import candidatesRoutes from './routes/candidates.routes';
 import dashboardRoutes from './routes/dashboard.routes';
 
-dotenv.config();
-
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Comma-separated list of allowed origins, e.g. "https://app.example.com,https://admin.example.com".
+// Falls back to common local dev ports when unset so local development keeps working.
+const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173,http://localhost:5174')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 // Middlewares
 app.use(express.json());
-app.use(cors());
+app.use(
+  cors({
+    origin: allowedOrigins,
+    credentials: true,
+  })
+);
 app.use(helmet());
 app.use(morgan('dev'));
 
@@ -69,7 +84,10 @@ app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
   }
 
   console.error('Unhandled Error:', err);
-  res.status(500).json({ error: 'Internal Server Error', message: err.message });
+  res.status(500).json({
+    error: 'Internal Server Error',
+    ...(process.env.NODE_ENV !== 'production' && { message: err.message }),
+  });
 });
 
 app.listen(PORT, () => {

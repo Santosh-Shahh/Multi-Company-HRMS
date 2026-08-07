@@ -393,14 +393,14 @@ export interface ActivityItem {
 
 export const RECENT_ACTIVITY: ActivityItem[] = [
   { id: 'a1', actor: 'Fatima Al-Sayed', action: 'approved leave for', target: 'Marcus Webb (Annual · 5 days)', company: 'SwiftDesk', timestamp: '8 min ago', kind: 'leave' },
-  { id: 'a2', actor: 'System', action: 'processed August payroll for', target: 'TechNova · 178 employees', company: 'TechNova', timestamp: '42 min ago', kind: 'payroll' },
+  { id: 'a2', actor: 'System', action: 'processed August payroll for', target: 'TechNova · 193 employees', company: 'TechNova', timestamp: '42 min ago', kind: 'payroll' },
   { id: 'a3', actor: 'Daniel Ferreira', action: 'advanced candidate', target: 'Preethi Nair to Interviewing', company: 'SwiftDesk', timestamp: '1h ago', kind: 'candidate' },
   { id: 'a4', actor: 'System', action: 'onboarded new employee', target: 'Elena Popescu as Product Designer', company: 'SwiftDesk', timestamp: '3h ago', kind: 'hire' },
   { id: 'a5', actor: 'Tom Bakker', action: 'created department', target: 'Platform Engineering', company: 'CloudWorks', timestamp: '5h ago', kind: 'department' },
   { id: 'a6', actor: 'Chloe Bergström', action: 'rejected leave for', target: 'Owen Fitzgerald (Sick · 2 days)', company: 'HealthSync', timestamp: 'Yesterday', kind: 'leave' },
   { id: 'a7', actor: 'System', action: 'processed exit for', target: 'James Holden (Resigned)', company: 'HealthSync', timestamp: 'Yesterday', kind: 'exit' },
   { id: 'a8', actor: 'Super Admin', action: 'onboarded new company', target: 'Apex Solutions (Consulting)', company: 'Platform', timestamp: '2 days ago', kind: 'company' },
-  { id: 'a9', actor: 'System', action: 'processed payroll for', target: 'FinCore · 96 employees', company: 'FinCore', timestamp: '2 days ago', kind: 'payroll' },
+  { id: 'a9', actor: 'System', action: 'processed payroll for', target: 'FinCore · 104 employees', company: 'FinCore', timestamp: '2 days ago', kind: 'payroll' },
   { id: 'a10', actor: 'Wanjiru Kamau', action: 'hit quota for', target: 'Q3 Sales Target (₹4.1Cr)', company: 'SwiftDesk', timestamp: '2 days ago', kind: 'hire' },
   { id: 'a11', actor: 'Kenji Watanabe', action: 'submitted leave request for', target: 'Aug 12 (Casual)', company: 'FinCore', timestamp: '3 days ago', kind: 'leave' },
   { id: 'a12', actor: 'Super Admin', action: 'onboarded new company', target: 'Nova Systems (IT Services)', company: 'Platform', timestamp: '4 days ago', kind: 'company' },
@@ -427,7 +427,7 @@ export interface ExecutiveInsight {
 
 export const EXECUTIVE_INSIGHTS: ExecutiveInsight[] = [
   { id: 'i1', headline: 'SwiftDesk is your fastest-growing tenant', detail: 'Headcount grew 22.4% this quarter — outpacing all other tenants on the platform.', company: 'SwiftDesk', tone: 'positive' },
-  { id: 'i2', headline: 'FinCore leads platform retention at 96.8%', detail: 'Well above the 92.1% platform average. No attrition risk detected this quarter.', company: 'FinCore', tone: 'positive' },
+  { id: 'i2', headline: 'FinCore leads platform retention at 96.8%', detail: `Well above the ${AVG_RETENTION_PCT.toFixed(1)}% platform average. No attrition risk detected this quarter.`, company: 'FinCore', tone: 'positive' },
   { id: 'i3', headline: 'HealthSync flagged with headcount contraction', detail: '-2.1% growth this quarter — the only tenant shrinking. Recommend a check-in with their HR lead.', company: 'HealthSync', tone: 'warning' },
   {
     id: 'i4',
@@ -447,7 +447,7 @@ export interface Notification {
 
 export const NOTIFICATIONS: Notification[] = [
   { id: 'note1', title: '5 leave requests awaiting approval', detail: 'Across 4 companies', timestamp: '10m ago', read: false, kind: 'approval' },
-  { id: 'note2', title: 'August payroll run completed', detail: 'TechNova — 178 payslips processed', timestamp: '1h ago', read: false, kind: 'system' },
+  { id: 'note2', title: 'August payroll run completed', detail: 'TechNova — 193 payslips processed', timestamp: '1h ago', read: false, kind: 'system' },
   { id: 'note3', title: 'Onboarding reminder', detail: 'Elena Popescu starts Monday', timestamp: '3h ago', read: false, kind: 'reminder' },
   { id: 'note4', title: 'Weekly attendance report ready', detail: 'Platform-wide summary', timestamp: 'Yesterday', read: true, kind: 'system' },
   { id: 'note5', title: 'New candidate applied', detail: 'Isabelle Dubois — HR BP, HealthSync', timestamp: 'Yesterday', read: true, kind: 'approval' },
@@ -469,12 +469,25 @@ export const MOCK_ANNOUNCEMENTS: CompanyAnnouncement[] = [
 
 export interface Holiday { id: string; name: string; date: string; type: 'Public' | 'Company'; daysAway: number; }
 
-export const MOCK_HOLIDAYS: Holiday[] = [
-  { id: 'h1', name: 'Independence Day (Observed)', date: 'Aug 8, 2026', type: 'Public', daysAway: 3 },
-  { id: 'h2', name: 'SwiftDesk Founding Day', date: 'Aug 15, 2026', type: 'Company', daysAway: 10 },
-  { id: 'h3', name: 'Labor Day', date: 'Sep 1, 2026', type: 'Public', daysAway: 27 },
-  { id: 'h4', name: 'Q3 Company Retreat Day', date: 'Sep 12, 2026', type: 'Company', daysAway: 38 },
+const daysUntil = (dateStr: string): number => {
+  const target = new Date(dateStr);
+  target.setHours(0, 0, 0, 0);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.round((target.getTime() - today.getTime()) / 86400000);
+};
+
+const HOLIDAY_DEFS: Array<Omit<Holiday, 'daysAway'>> = [
+  { id: 'h1', name: 'Independence Day (Observed)', date: 'Aug 8, 2026', type: 'Public' },
+  { id: 'h2', name: 'SwiftDesk Founding Day', date: 'Aug 15, 2026', type: 'Company' },
+  { id: 'h3', name: 'Labor Day', date: 'Sep 1, 2026', type: 'Public' },
+  { id: 'h4', name: 'Q3 Company Retreat Day', date: 'Sep 12, 2026', type: 'Company' },
 ];
+
+export const MOCK_HOLIDAYS: Holiday[] = HOLIDAY_DEFS.map((h) => ({
+  ...h,
+  daysAway: daysUntil(h.date),
+}));
 
 // ─── Recently Onboarded Companies ────────────────────────────────────────────
 

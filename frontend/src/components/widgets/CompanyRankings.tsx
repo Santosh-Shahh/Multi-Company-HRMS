@@ -3,9 +3,9 @@ import { Badge } from '@/components/ui/badge';
 import { ProgressRing } from '@/components/ProgressRing';
 import { cn } from '@/lib/utils';
 
-export function CompanyRankings() {
-  const ranked = [...MOCK_COMPANIES].sort((a, b) => b.healthScore - a.healthScore);
+const ranked = [...MOCK_COMPANIES].sort((a, b) => b.healthScore - a.healthScore);
 
+export function CompanyRankings() {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {ranked.map((company, index) => {

@@ -279,8 +279,8 @@ export function CompanyAdminDashboard() {
               <Clock className="h-4 w-4 text-primary" /> Today's Interviews
             </h3>
             <div className="space-y-2">
-              {(UPCOMING_INTERVIEWS ?? []).slice(0, 3).map((interview, i) => (
-                <div key={i} className="flex items-center justify-between p-2.5 rounded-xl bg-muted/30">
+              {(UPCOMING_INTERVIEWS ?? []).slice(0, 3).map((interview) => (
+                <div key={interview.id} className="flex items-center justify-between p-2.5 rounded-xl bg-muted/30">
                   <div className="flex items-center gap-2">
                     <div className="h-7 w-7 rounded-full bg-blue-500/10 flex items-center justify-center text-[10px] font-bold text-blue-600">
                       {interview.candidateInitials}

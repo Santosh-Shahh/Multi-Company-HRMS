@@ -25,6 +25,9 @@ const AVG_HEALTH_SCORE = Math.round(
   MOCK_COMPANIES.reduce((s, c) => s + c.healthScore, 0) / MOCK_COMPANIES.length
 );
 
+const COMPANIES_BY_OPEN_POSITIONS = [...MOCK_COMPANIES].sort((a, b) => b.openPositions - a.openPositions);
+const COMPANIES_BY_HEALTH_SCORE = [...MOCK_COMPANIES].sort((a, b) => b.healthScore - a.healthScore);
+
 const STATUS_COLOR: Record<string, string> = {
   ACTIVE: 'bg-emerald-500/10 text-emerald-700 border-emerald-500/20',
   ONBOARDING: 'bg-amber-500/10 text-amber-700 border-amber-500/20',
@@ -258,7 +261,7 @@ export function SuperAdminDashboard() {
           </div>
           <ChartCard title="Open Recruitment Positions" subtitle={`${TOTAL_OPEN_POSITIONS} active vacancies across ${MOCK_COMPANIES.length} companies`}>
             <div className="space-y-3 mt-3">
-              {[...MOCK_COMPANIES].sort((a, b) => b.openPositions - a.openPositions).map(c => (
+              {COMPANIES_BY_OPEN_POSITIONS.map(c => (
                 <div key={c.id} className="flex items-center gap-3">
                   <span className="w-24 shrink-0 truncate text-xs font-semibold text-foreground">{c.name}</span>
                   <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden">
@@ -292,11 +295,9 @@ export function SuperAdminDashboard() {
           </div>
         </div>
         <div className="space-y-3">
-          {[...MOCK_COMPANIES]
-            .sort((a, b) => b.healthScore - a.healthScore)
-            .map((company, i) => (
-              <CompanyRow key={company.id} company={company} rank={i + 1} />
-            ))}
+          {COMPANIES_BY_HEALTH_SCORE.map((company, i) => (
+            <CompanyRow key={company.id} company={company} rank={i + 1} />
+          ))}
         </div>
       </div>
 

@@ -45,27 +45,40 @@ export function AppSidebar() {
           : []),
       ],
     },
-    {
-      title: 'Core HR',
-      items: [
-        { label: 'Directory', path: '/directory', icon: Users, badge: '268', badgeVariant: 'blue' as const },
-        { label: 'Departments', path: '/departments', icon: Network },
-        { label: 'Attendance', path: '/attendance', icon: CalendarDays },
-        { label: 'Leave Operations', path: '/leaves', icon: FileText, badge: '5', badgeVariant: 'amber' as const },
-        { label: 'Payroll & Compensation', path: '/payroll', icon: CreditCard },
-        { label: 'Recruitment Funnel', path: '/recruitment', icon: UserSearch, badge: '14', badgeVariant: 'emerald' as const },
-      ],
-    },
-    {
-      title: 'Self Service',
-      items: [
-        { label: 'My Profile', path: '/my-profile', icon: User },
-        { label: 'My Attendance', path: '/my-attendance', icon: CalendarDays },
-        { label: 'My Leave', path: '/my-leaves', icon: FileText },
-        { label: 'My Payslips', path: '/my-payslips', icon: CreditCard },
-        { label: 'My Documents', path: '/my-documents', icon: FolderCheck },
-      ],
-    },
+    // Core HR management views are HR/Admin-only — EMPLOYEE uses the
+    // dedicated Self Service section below instead, and these routes are
+    // gated the same way in App.tsx's RequireRole wrappers.
+    ...(role !== 'EMPLOYEE'
+      ? [
+          {
+            title: 'Core HR',
+            items: [
+              { label: 'Directory', path: '/directory', icon: Users, badge: '268', badgeVariant: 'blue' as const },
+              { label: 'Departments', path: '/departments', icon: Network },
+              { label: 'Attendance', path: '/attendance', icon: CalendarDays },
+              { label: 'Leave Operations', path: '/leaves', icon: FileText, badge: '5', badgeVariant: 'amber' as const },
+              { label: 'Payroll & Compensation', path: '/payroll', icon: CreditCard },
+              { label: 'Recruitment Funnel', path: '/recruitment', icon: UserSearch, badge: '14', badgeVariant: 'emerald' as const },
+            ],
+          },
+        ]
+      : []),
+    // Self-service routes are EMPLOYEE-only in App.tsx's RequireRole
+    // wrappers, so only show this section for that role.
+    ...(role === 'EMPLOYEE'
+      ? [
+          {
+            title: 'Self Service',
+            items: [
+              { label: 'My Profile', path: '/my-profile', icon: User },
+              { label: 'My Attendance', path: '/my-attendance', icon: CalendarDays },
+              { label: 'My Leave', path: '/my-leaves', icon: FileText },
+              { label: 'My Payslips', path: '/my-payslips', icon: CreditCard },
+              { label: 'My Documents', path: '/my-documents', icon: FolderCheck },
+            ],
+          },
+        ]
+      : []),
     {
       title: 'Administration',
       items: [

@@ -208,7 +208,7 @@ export default function Payroll() {
                       <TableCell className="font-semibold text-foreground">
                         {record.employee
                           ? `${record.employee.firstName} ${record.employee.lastName}`
-                          : 'Priya Sharma'}
+                          : '—'}
                       </TableCell>
                     )}
                     <TableCell className="text-muted-foreground text-sm tabular-nums">{formatCurrency(record.basicSalary)}</TableCell>

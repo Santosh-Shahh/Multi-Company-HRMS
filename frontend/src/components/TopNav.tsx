@@ -187,7 +187,7 @@ export function TopNav() {
           {/* ── Theme Switcher ─────────────────────────────────── */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground shadow-elevation-low transition-all hover:bg-muted hover:text-foreground">
+              <button aria-label="Toggle theme" className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground shadow-elevation-low transition-all hover:bg-muted hover:text-foreground">
                 {theme === 'dark' ? <Moon className="h-4 w-4 text-amber-400" /> : theme === 'light' ? <Sun className="h-4 w-4 text-amber-500" /> : <Laptop className="h-4 w-4" />}
               </button>
             </DropdownMenuTrigger>
@@ -254,7 +254,10 @@ export function TopNav() {
           {/* ── Notifications Drawer ───────────────────────────── */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground shadow-elevation-low transition-all hover:bg-muted hover:text-foreground">
+              <button
+                aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
+                className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground shadow-elevation-low transition-all hover:bg-muted hover:text-foreground"
+              >
                 <Bell className="h-4 w-4" />
                 {unreadCount > 0 && (
                   <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-600 text-[9px] font-bold text-white shadow-elevation-low">

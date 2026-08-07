@@ -117,7 +117,9 @@ export default function Departments() {
           </div>
           <div>
             <p className="text-xs text-muted-foreground">Total Workforce</p>
-            <p className="text-xl font-bold text-blue-600 mt-0.5 tabular-nums">268 Employees</p>
+            <p className="text-xl font-bold text-blue-600 mt-0.5 tabular-nums">
+              {departments?.reduce((sum, d) => sum + (d._count?.employees ?? 0), 0) ?? '—'} Employees
+            </p>
           </div>
         </div>
         <div className="rounded-2xl border border-border bg-card p-4 shadow-elevation-low flex items-center gap-3 col-span-2 sm:col-span-1">
@@ -176,7 +178,7 @@ export default function Departments() {
                   </TableCell>
                   <TableCell>
                     <Badge variant="secondary" className="text-xs font-semibold px-2.5">
-                      {department._count?.employees ?? 12} Employees
+                      {department._count?.employees ?? 0} Employees
                     </Badge>
                   </TableCell>
                   {canManage && (

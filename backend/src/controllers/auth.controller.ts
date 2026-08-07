@@ -3,6 +3,7 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { prisma } from '../utils/prisma';
 import { z } from 'zod';
+import { JWT_SECRET } from '../utils/env';
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -27,12 +28,12 @@ export const login = async (req: Request, res: Response) => {
   }
 
   const token = jwt.sign(
-    { 
-      userId: user.id, 
-      role: user.role, 
-      companyId: user.companyId 
+    {
+      userId: user.id,
+      role: user.role,
+      companyId: user.companyId
     },
-    process.env.JWT_SECRET || 'fallback_secret_do_not_use_in_prod',
+    JWT_SECRET,
     { expiresIn: '24h' }
   );
 

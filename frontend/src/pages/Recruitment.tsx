@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Search, UserSearch, Briefcase, CheckCircle2, Users, ExternalLink, Trash2 } from 'lucide-react';
 import { api } from '@/lib/api';
@@ -53,19 +53,26 @@ const EMPTY_FORM: CandidateForm = {
 export default function Recruitment() {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'' | CandidateStatus>('');
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Candidate | null>(null);
   const [form, setForm] = useState<CandidateForm>(EMPTY_FORM);
   const [error, setError] = useState('');
+  const [actionError, setActionError] = useState('');
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
 
   const { data: candidates, isLoading, isError } = useQuery({
-    queryKey: ['candidates', statusFilter, search],
+    queryKey: ['candidates', statusFilter, debouncedSearch],
     queryFn: async () =>
       (await api.get<Candidate[]>('/candidates', {
         params: {
           ...(statusFilter && { status: statusFilter }),
-          ...(search.trim() && { search: search.trim() }),
+          ...(debouncedSearch.trim() && { search: debouncedSearch.trim() }),
         },
       })).data,
   });
@@ -89,11 +96,13 @@ export default function Recruitment() {
     mutationFn: async ({ id, status }: { id: string; status: CandidateStatus }) =>
       (await api.put(`/candidates/${id}`, { status })).data,
     onSuccess: invalidate,
+    onError: (err) => setActionError(errorMessage(err)),
   });
 
   const remove = useMutation({
     mutationFn: async (id: string) => (await api.delete(`/candidates/${id}`)).data,
     onSuccess: invalidate,
+    onError: (err) => setActionError(errorMessage(err)),
   });
 
   const openCreate = () => {
@@ -138,6 +147,15 @@ export default function Recruitment() {
           <Plus className="h-4 w-4" /> Add Candidate
         </Button>
       </div>
+
+      {actionError && (
+        <div className="flex items-center justify-between rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-2.5 text-sm text-destructive">
+          <span>{actionError}</span>
+          <button onClick={() => setActionError('')} className="text-xs font-semibold hover:underline">
+            Dismiss
+          </button>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div className="rounded-2xl border border-border bg-card p-4 shadow-elevation-low flex items-center gap-3">
@@ -215,6 +233,7 @@ export default function Recruitment() {
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             className="pl-9"
+            aria-label="Search candidates by name or role"
             placeholder="Search candidate name or role…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
