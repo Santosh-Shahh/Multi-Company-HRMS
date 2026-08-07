@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Calendar, Clock, CheckCircle2, XCircle, FileText, Filter } from 'lucide-react';
+import { Plus, Calendar, Clock, CheckCircle2, XCircle } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/store/auth';
 import type { LeaveRequest, LeaveStatus } from '@/lib/types';
 import { formatDate, titleCase, errorMessage } from '@/lib/format';
-import { PageHeader, EmptyState, ErrorState } from '@/components/PageHeader';
+import { EmptyState, ErrorState } from '@/components/PageHeader';
 import { StatusBadge } from '@/components/StatusBadge';
 import { DonutChart } from '@/components/charts/DonutChart';
 import { Button } from '@/components/ui/button';
@@ -14,7 +14,6 @@ import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Badge } from '@/components/ui/badge';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
@@ -92,7 +91,6 @@ export default function Leaves() {
   return (
     <div className="space-y-6 animate-fade-in-up">
 
-      {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Leave Management</h1>
@@ -105,7 +103,6 @@ export default function Leaves() {
         </Button>
       </div>
 
-      {/* KPI Overview Strip */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div className="rounded-2xl border border-border bg-card p-4 shadow-elevation-low flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600">
@@ -147,7 +144,6 @@ export default function Leaves() {
         </div>
       </div>
 
-      {/* Analytics & Donut */}
       {isPrivileged && (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
           <Card className="rounded-2xl border border-border p-6 shadow-elevation-low lg:col-span-2">
@@ -179,7 +175,6 @@ export default function Leaves() {
         </div>
       )}
 
-      {/* Filter Row */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Label htmlFor="status-filter" className="text-xs font-medium text-muted-foreground">Filter Status:</Label>
@@ -197,7 +192,6 @@ export default function Leaves() {
         </div>
       </div>
 
-      {/* Table */}
       <Card className="rounded-2xl border border-border shadow-elevation-low overflow-hidden">
         {isLoading ? (
           <div className="p-6 space-y-3">
@@ -280,7 +274,6 @@ export default function Leaves() {
         )}
       </Card>
 
-      {/* Apply Dialog */}
       <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : closeDialog())}>
         <DialogContent>
           <DialogHeader>

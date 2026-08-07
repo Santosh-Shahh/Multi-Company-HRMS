@@ -1,19 +1,17 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Play, Wallet, CreditCard, ArrowUpRight, Download, CheckCircle2, DollarSign, FileText } from 'lucide-react';
+import { Play, Wallet, CreditCard, CheckCircle2, FileText } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/store/auth';
 import type { Payroll as PayrollRecord, PayrollStatus } from '@/lib/types';
-import { formatCurrency, currentMonthYear, errorMessage, formatCurrencyCompact } from '@/lib/format';
-import { PageHeader, EmptyState, ErrorState } from '@/components/PageHeader';
+import { formatCurrency, currentMonthYear, errorMessage } from '@/lib/format';
+import { EmptyState, ErrorState } from '@/components/PageHeader';
 import { StatusBadge } from '@/components/StatusBadge';
-import { PremiumBarChart } from '@/components/charts/PremiumBarChart';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Badge } from '@/components/ui/badge';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
@@ -25,13 +23,6 @@ const NEXT_STATUS: Partial<Record<PayrollStatus, PayrollStatus>> = {
   DRAFT: 'PROCESSED',
   PROCESSED: 'PAID',
 };
-
-const PAYROLL_BREAKDOWN_DATA = [
-  { label: 'Basic Salary', value: 18400000 },
-  { label: 'HRA & Allowances', value: 4800000 },
-  { label: 'Performance Bonus', value: 1460000 },
-  { label: 'PF & Deductions', value: -1800000 },
-];
 
 export default function Payroll() {
   const { user } = useAuth();
@@ -108,7 +99,6 @@ export default function Payroll() {
   return (
     <div className="space-y-6 animate-fade-in-up">
 
-      {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Payroll Operations</h1>
@@ -124,7 +114,6 @@ export default function Payroll() {
         )}
       </div>
 
-      {/* KPI Overview Strip */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div className="rounded-2xl border border-border bg-card p-4 shadow-elevation-low flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600">
@@ -164,7 +153,6 @@ export default function Payroll() {
         </div>
       </div>
 
-      {/* Month Selector */}
       <div className="flex items-center gap-3">
         <Label htmlFor="monthYear" className="text-xs font-semibold text-muted-foreground uppercase">Select Month:</Label>
         <Input
@@ -182,7 +170,6 @@ export default function Payroll() {
         </div>
       )}
 
-      {/* Payroll Table */}
       <Card className="rounded-2xl border border-border shadow-elevation-low overflow-hidden">
         {isLoading ? (
           <div className="p-6 space-y-3">
@@ -257,7 +244,6 @@ export default function Payroll() {
         )}
       </Card>
 
-      {/* Edit Dialog */}
       <Dialog open={Boolean(editing)} onOpenChange={(next) => (next ? undefined : closeDialog())}>
         <DialogContent>
           <DialogHeader>

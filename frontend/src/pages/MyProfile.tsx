@@ -6,7 +6,7 @@ import { ProgressRing } from '@/components/ProgressRing';
 import { AreaTrendChart } from '@/components/charts/AreaTrendChart';
 import { PremiumBarChart } from '@/components/charts/PremiumBarChart';
 import {
-  Edit3, FileText, Globe, Share2, Mail, Phone
+  Edit3, FileText, Globe, Share2, Mail
 } from 'lucide-react';
 
 const PERFORMANCE_HISTORY = [

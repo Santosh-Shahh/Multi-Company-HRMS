@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Search, UserSearch, Briefcase, CheckCircle2, Users, FileText, ArrowRight, ExternalLink, Trash2 } from 'lucide-react';
+import { Plus, Search, UserSearch, Briefcase, CheckCircle2, Users, ExternalLink, Trash2 } from 'lucide-react';
 import { api } from '@/lib/api';
 import type { Candidate, CandidateStatus } from '@/lib/types';
 import { formatDate, errorMessage } from '@/lib/format';
-import { PageHeader, EmptyState, ErrorState } from '@/components/PageHeader';
+import { EmptyState, ErrorState } from '@/components/PageHeader';
 import { StatusBadge } from '@/components/StatusBadge';
 import { AreaTrendChart } from '@/components/charts/AreaTrendChart';
 import { Button } from '@/components/ui/button';
@@ -127,7 +127,6 @@ export default function Recruitment() {
   return (
     <div className="space-y-6 animate-fade-in-up">
 
-      {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Recruitment Pipeline</h1>
@@ -140,7 +139,6 @@ export default function Recruitment() {
         </Button>
       </div>
 
-      {/* KPI Overview Strip (Matching TeamHub screenshot 1 layout) */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div className="rounded-2xl border border-border bg-card p-4 shadow-elevation-low flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600">
@@ -180,10 +178,8 @@ export default function Recruitment() {
         </div>
       </div>
 
-      {/* Vacancies & Application Trend Grid */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
 
-        {/* Current Vacancies */}
         <div className="rounded-2xl border border-border bg-card p-6 shadow-elevation-low lg:col-span-1">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-base font-semibold text-foreground">Current Vacancies</h2>
@@ -203,7 +199,6 @@ export default function Recruitment() {
           </div>
         </div>
 
-        {/* Application Volume Trend */}
         <Card className="rounded-2xl border border-border p-6 shadow-elevation-low lg:col-span-2">
           <h2 className="text-base font-semibold text-foreground mb-1">Application Growth Trend</h2>
           <p className="text-xs text-muted-foreground mb-4">Total candidate applications received per month</p>
@@ -215,7 +210,6 @@ export default function Recruitment() {
         </Card>
       </div>
 
-      {/* Filter Row */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="relative max-w-sm flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -241,7 +235,6 @@ export default function Recruitment() {
         </div>
       </div>
 
-      {/* Candidates Table */}
       <Card className="rounded-2xl border border-border shadow-elevation-low overflow-hidden">
         {isLoading ? (
           <div className="p-6 space-y-3">
@@ -323,7 +316,6 @@ export default function Recruitment() {
         )}
       </Card>
 
-      {/* Edit Dialog */}
       <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : closeDialog())}>
         <DialogContent>
           <DialogHeader>

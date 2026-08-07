@@ -1,10 +1,11 @@
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
-import { CalendarDays, Clock, CheckCircle2, AlertTriangle, Download } from 'lucide-react';
+import { CalendarDays, Clock, CheckCircle2 } from 'lucide-react';
 import { MY_ATTENDANCE_TREND } from '@/lib/mockData';
 import { AreaTrendChart } from '@/components/charts/AreaTrendChart';
 import { AttendanceHeatmap, type HeatmapDay } from '@/components/AttendanceHeatmap';
 import { Button } from '@/components/ui/button';
+import { Download } from 'lucide-react';
 
 const DEMO_HEATMAP_DAYS: HeatmapDay[] = Array.from({ length: 31 }, (_, i) => {
   const dayNum = i + 1;

@@ -105,10 +105,9 @@ function InsightCard({ insight }: { insight: typeof EXECUTIVE_INSIGHTS[0] }) {
   const typeConfig = {
     positive: { border: 'border-status-good/30 bg-status-good/5', icon: TrendingUp, color: 'text-status-good', badge: 'bg-status-good/10 text-status-good' },
     warning: { border: 'border-status-warning/30 bg-status-warning/5', icon: Zap, color: 'text-status-warning', badge: 'bg-status-warning/10 text-status-warning' },
-    info: { border: 'border-series-3/30 bg-series-3/5', icon: Globe, color: 'text-series-3', badge: 'bg-series-3/10 text-series-3' },
-    critical: { border: 'border-status-critical/30 bg-status-critical/5', icon: Activity, color: 'text-status-critical', badge: 'bg-status-critical/10 text-status-critical' },
+    neutral: { border: 'border-series-3/30 bg-series-3/5', icon: Globe, color: 'text-series-3', badge: 'bg-series-3/10 text-series-3' },
   };
-  const cfg = typeConfig[insight.kind as keyof typeof typeConfig] ?? typeConfig.info;
+  const cfg = typeConfig[insight.tone] ?? typeConfig.neutral;
   const Icon = cfg.icon;
   return (
     <div className={cn('rounded-2xl border p-4 transition-all duration-200 hover:-translate-y-0.5', cfg.border)}>
@@ -117,9 +116,9 @@ function InsightCard({ insight }: { insight: typeof EXECUTIVE_INSIGHTS[0] }) {
           <Icon className={cn('h-4 w-4', cfg.color)} />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-foreground leading-snug">{insight.metric}</p>
-          <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{insight.insight}</p>
-          <p className="mt-2 text-[10px] font-medium text-muted-foreground/70">{insight.company} · {insight.detail}</p>
+          <p className="text-sm font-semibold text-foreground leading-snug">{insight.headline}</p>
+          <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{insight.detail}</p>
+          <p className="mt-2 text-[10px] font-medium text-muted-foreground/70">{insight.company}</p>
         </div>
       </div>
     </div>

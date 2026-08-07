@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ProgressRing } from '@/components/ProgressRing';
 import { StatusBadge } from '@/components/StatusBadge';
-import { Plus, Calendar, Clock, CheckCircle2 } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
@@ -38,7 +38,6 @@ export default function MyLeaves() {
         </Button>
       </div>
 
-      {/* Progress Ring Quotas */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card className="rounded-2xl border border-border bg-card p-6 shadow-elevation-low flex items-center justify-between">
           <div>
@@ -68,7 +67,6 @@ export default function MyLeaves() {
         </Card>
       </div>
 
-      {/* History */}
       <Card className="rounded-2xl border border-border bg-card p-6 shadow-elevation-low space-y-4">
         <h3 className="text-base font-semibold text-foreground">My Leave Request History</h3>
         <div className="space-y-3">
@@ -91,7 +89,6 @@ export default function MyLeaves() {
         </div>
       </Card>
 
-      {/* Apply Dialog */}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>

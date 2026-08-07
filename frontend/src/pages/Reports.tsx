@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '@/store/auth';
 import {
-  Users, CalendarDays, Wallet, UserSearch, Network, TrendingUp, Download, FileBarChart2, ArrowUpRight
+  Users, CalendarDays, Wallet, UserSearch, Network, TrendingUp, Download, FileBarChart2
 } from 'lucide-react';
 import { formatCurrency, formatDate } from '@/lib/format';
 import {
@@ -10,7 +10,6 @@ import {
 } from '@/lib/mockData';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { ChartCard } from '@/components/ChartCard';
 import { AreaTrendChart } from '@/components/charts/AreaTrendChart';
 

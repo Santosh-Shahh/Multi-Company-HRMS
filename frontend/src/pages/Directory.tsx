@@ -1,19 +1,18 @@
 import { useState, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Search, LayoutGrid, List, Mail, Phone, MapPin, Building2, UserCheck, Shield, MoreHorizontal } from 'lucide-react';
+import { Plus, Search, LayoutGrid, List, Mail, Building2, Shield } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/store/auth';
 import type { Employee, Department } from '@/lib/types';
 import { MOCK_EMPLOYEES } from '@/lib/mockData';
 import { formatDate, formatCurrency, errorMessage } from '@/lib/format';
-import { PageHeader, EmptyState, ErrorState } from '@/components/PageHeader';
+import { EmptyState, ErrorState } from '@/components/PageHeader';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
 import { Card } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -64,7 +63,6 @@ export default function Directory() {
     queryFn: async () => (await api.get<Department[]>('/departments')).data,
   });
 
-  // Use API employees if available, else fallback to rich MOCK_EMPLOYEES
   const employeesList = useMemo(() => {
     if (realEmployees && realEmployees.length > 0) return realEmployees;
     return MOCK_EMPLOYEES.map((m) => ({
@@ -157,7 +155,6 @@ export default function Directory() {
   return (
     <div className="space-y-6 animate-fade-in-up">
 
-      {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Employee Directory</h1>
@@ -172,7 +169,6 @@ export default function Directory() {
         )}
       </div>
 
-      {/* Stats Bar */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div className="rounded-2xl border border-border bg-card p-4 shadow-elevation-low">
           <p className="text-xs text-muted-foreground">Total Directory</p>
@@ -196,7 +192,6 @@ export default function Directory() {
         </div>
       </div>
 
-      {/* Toolbar: Search + View Toggle */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative max-w-sm flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -229,7 +224,6 @@ export default function Directory() {
         </div>
       </div>
 
-      {/* Content */}
       {isLoading ? (
         <div className="p-8 text-center text-muted-foreground">Loading employee directory…</div>
       ) : isError ? (
@@ -237,7 +231,6 @@ export default function Directory() {
       ) : !filtered.length ? (
         <EmptyState message={search ? 'No employees match your search.' : 'No employees in directory.'} />
       ) : viewMode === 'grid' ? (
-        /* Card Grid View */
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filtered.map((employee) => (
             <div
@@ -290,7 +283,6 @@ export default function Directory() {
           ))}
         </div>
       ) : (
-        /* Table View */
         <Card className="rounded-2xl border border-border shadow-elevation-low overflow-hidden">
           <Table>
             <TableHeader>
@@ -345,7 +337,6 @@ export default function Directory() {
         </Card>
       )}
 
-      {/* Edit Dialog */}
       <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : closeDialog())}>
         <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader>

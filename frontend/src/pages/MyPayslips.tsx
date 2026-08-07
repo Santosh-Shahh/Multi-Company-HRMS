@@ -1,7 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Download, Wallet, FileText, CheckCircle2, Building2 } from 'lucide-react';
+import { Download, Wallet } from 'lucide-react';
 import { formatCurrency } from '@/lib/format';
 
 export default function MyPayslips() {

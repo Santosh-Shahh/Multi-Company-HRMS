@@ -5,7 +5,7 @@ import { api } from '@/lib/api';
 import { useAuth } from '@/store/auth';
 import type { Attendance as AttendanceRecord } from '@/lib/types';
 import { formatDate, formatTime, errorMessage } from '@/lib/format';
-import { PageHeader, EmptyState, ErrorState } from '@/components/PageHeader';
+import { EmptyState, ErrorState } from '@/components/PageHeader';
 import { StatusBadge } from '@/components/StatusBadge';
 import { AttendanceHeatmap, type HeatmapDay } from '@/components/AttendanceHeatmap';
 import { Button } from '@/components/ui/button';
@@ -77,7 +77,6 @@ export default function Attendance() {
   return (
     <div className="space-y-6 animate-fade-in-up">
 
-      {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Attendance Management</h1>
@@ -90,7 +89,6 @@ export default function Attendance() {
         </Button>
       </div>
 
-      {/* KPI Overview Strip */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div className="rounded-2xl border border-border bg-card p-4 shadow-elevation-low flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600">
@@ -130,7 +128,6 @@ export default function Attendance() {
         </div>
       </div>
 
-      {/* Today Punch Card */}
       <Card className="rounded-2xl border border-border shadow-elevation-low overflow-hidden">
         <CardHeader className="bg-muted/30 pb-3 border-b border-border">
           <CardTitle className="text-base font-semibold flex items-center gap-2">
@@ -170,13 +167,11 @@ export default function Attendance() {
         </CardContent>
       </Card>
 
-      {/* Attendance Heatmap */}
       <Card className="rounded-2xl border border-border p-6 shadow-elevation-low">
         <h2 className="text-base font-semibold text-foreground mb-4">Monthly Attendance Heatmap</h2>
         <AttendanceHeatmap days={DEMO_HEATMAP_DAYS} monthName="August 2026" />
       </Card>
 
-      {/* Filter Row */}
       <div className="flex flex-wrap items-center gap-4">
         <div className="space-y-1">
           <Label htmlFor="from" className="text-xs">From Date</Label>
@@ -188,7 +183,6 @@ export default function Attendance() {
         </div>
       </div>
 
-      {/* Records Table */}
       <Card className="rounded-2xl border border-border shadow-elevation-low overflow-hidden">
         {isLoading ? (
           <div className="p-6 space-y-3">
