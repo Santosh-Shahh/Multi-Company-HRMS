@@ -36,6 +36,16 @@ const STATUS_LABELS: Record<HeatmapDay['status'], string> = {
 export function AttendanceHeatmap({ days, monthName = 'August 2026' }: AttendanceHeatmapProps) {
   const weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
+  // Align each day under its real weekday column (grid starts Monday), so
+  // Sunday always lands in the "Sun" column instead of wherever day 1 falls.
+  const leadingBlanks = days.length
+    ? (new Date(days[0]!.date + 'T00:00:00').getDay() + 6) % 7
+    : 0;
+  const paddedDays: Array<HeatmapDay | null> = [
+    ...Array.from({ length: leadingBlanks }, () => null),
+    ...days,
+  ];
+
   return (
     <TooltipProvider delayDuration={150}>
       <div className="space-y-3">
@@ -55,30 +65,34 @@ export function AttendanceHeatmap({ days, monthName = 'August 2026' }: Attendanc
               {d}
             </span>
           ))}
-          {days.map((day) => (
-            <Tooltip key={day.date}>
-              <TooltipTrigger asChild>
-                <div
-                  className={cn(
-                    'flex h-9 w-full flex-col items-center justify-center rounded-lg text-xs font-semibold transition-all duration-150 hover:scale-105 cursor-pointer shadow-elevation-low',
-                    STATUS_COLORS[day.status]
-                  )}
-                >
-                  <span>{day.dayNum}</span>
-                  {day.hours && day.status !== 'weekend' && (
-                    <span className="text-[9px] opacity-80 leading-none">{day.hours}h</span>
-                  )}
-                </div>
-              </TooltipTrigger>
-              <TooltipContent side="top" className="text-xs space-y-1 p-2.5">
-                <p className="font-semibold">{day.date}</p>
-                <p className="text-muted-foreground">{STATUS_LABELS[day.status]}</p>
-                {day.checkIn && <p className="text-[11px]">In: <span className="font-medium text-foreground">{day.checkIn}</span></p>}
-                {day.checkOut && <p className="text-[11px]">Out: <span className="font-medium text-foreground">{day.checkOut}</span></p>}
-                {day.hours && <p className="text-[11px]">Total: <span className="font-medium text-foreground">{day.hours} hrs</span></p>}
-              </TooltipContent>
-            </Tooltip>
-          ))}
+          {paddedDays.map((day, i) =>
+            day === null ? (
+              <span key={`blank-${i}`} />
+            ) : (
+              <Tooltip key={day.date}>
+                <TooltipTrigger asChild>
+                  <div
+                    className={cn(
+                      'flex h-9 w-full flex-col items-center justify-center rounded-lg text-xs font-semibold transition-all duration-150 hover:scale-105 cursor-pointer shadow-elevation-low',
+                      STATUS_COLORS[day.status]
+                    )}
+                  >
+                    <span>{day.dayNum}</span>
+                    {day.hours && day.status !== 'weekend' && (
+                      <span className="text-[9px] opacity-80 leading-none">{day.hours}h</span>
+                    )}
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent side="top" className="text-xs space-y-1 p-2.5">
+                  <p className="font-semibold">{day.date}</p>
+                  <p className="text-muted-foreground">{STATUS_LABELS[day.status]}</p>
+                  {day.checkIn && <p className="text-[11px]">In: <span className="font-medium text-foreground">{day.checkIn}</span></p>}
+                  {day.checkOut && <p className="text-[11px]">Out: <span className="font-medium text-foreground">{day.checkOut}</span></p>}
+                  {day.hours && <p className="text-[11px]">Total: <span className="font-medium text-foreground">{day.hours} hrs</span></p>}
+                </TooltipContent>
+              </Tooltip>
+            )
+          )}
         </div>
       </div>
     </TooltipProvider>
