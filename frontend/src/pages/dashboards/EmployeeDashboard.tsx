@@ -4,7 +4,7 @@ import {
   LogIn, LogOut, Calendar, Wallet, FileText,
   Bell, Gift, TrendingUp,
 } from 'lucide-react';
-import { api } from '@/lib/api';
+import { attendanceApi } from '@/lib/localDb';
 import { useAuth } from '@/store/auth';
 import { formatCurrency } from '@/lib/format';
 import {
@@ -21,7 +21,7 @@ import { cn } from '@/lib/utils';
 interface AttendanceRecord {
   id: string;
   checkIn: string;
-  checkOut?: string;
+  checkOut?: string | null;
   date: string;
 }
 
@@ -38,7 +38,8 @@ export function EmployeeDashboard() {
 
   const { data: today } = useQuery({
     queryKey: ['attendance', 'today'],
-    queryFn: async () => (await api.get<AttendanceRecord | null>('/attendance/me/today')).data,
+    queryFn: async (): Promise<AttendanceRecord | null> => attendanceApi.today(user!.employeeId!),
+    enabled: Boolean(user?.employeeId),
   });
 
   const hasCheckedIn = Boolean(today);
@@ -60,13 +61,13 @@ export function EmployeeDashboard() {
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['attendance'] });
 
   const punchIn = useMutation({
-    mutationFn: async () => (await api.post('/attendance/check-in')).data,
+    mutationFn: async () => attendanceApi.checkIn(user!.employeeId!),
     onSuccess: invalidate,
     onError: () => setError('Check-in failed. Please try again.'),
   });
 
   const punchOut = useMutation({
-    mutationFn: async () => (await api.post('/attendance/check-out')).data,
+    mutationFn: async () => attendanceApi.checkOut(user!.employeeId!),
     onSuccess: invalidate,
     onError: () => setError('Check-out failed. Please try again.'),
   });

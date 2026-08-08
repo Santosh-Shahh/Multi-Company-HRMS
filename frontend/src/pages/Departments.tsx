@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Network, Users, UserCheck, Trash2, Edit3 } from 'lucide-react';
-import { api } from '@/lib/api';
+import { departmentsApi, employeesApi } from '@/lib/localDb';
 import { useAuth } from '@/store/auth';
 import type { Department, Employee } from '@/lib/types';
 import { errorMessage } from '@/lib/format';
@@ -32,21 +32,23 @@ export default function Departments() {
   const canManage = user?.role === 'COMPANY_ADMIN' || user?.role === 'HR';
   const canDelete = user?.role === 'COMPANY_ADMIN';
 
+  const scope = { role: user!.role, companyId: user!.companyId };
+
   const { data: departments, isLoading, isError } = useQuery({
     queryKey: ['departments'],
-    queryFn: async () => (await api.get<Department[]>('/departments')).data,
+    queryFn: async (): Promise<Department[]> => departmentsApi.list(scope),
   });
 
   const { data: employees } = useQuery({
     queryKey: ['employees'],
-    queryFn: async () => (await api.get<Employee[]>('/employees')).data,
+    queryFn: async (): Promise<Employee[]> => employeesApi.list(scope),
   });
 
   const save = useMutation({
     mutationFn: async () => {
       const payload = { name, managerId: managerId || null };
-      if (editing) return (await api.put(`/departments/${editing.id}`, payload)).data;
-      return (await api.post('/departments', payload)).data;
+      if (editing) return departmentsApi.update(editing.id, payload);
+      return departmentsApi.create(scope, payload);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['departments'] });
@@ -56,7 +58,7 @@ export default function Departments() {
   });
 
   const remove = useMutation({
-    mutationFn: async (id: string) => (await api.delete(`/departments/${id}`)).data,
+    mutationFn: async (id: string) => departmentsApi.remove(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['departments'] }),
   });
 

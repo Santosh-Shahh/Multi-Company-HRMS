@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Play, Wallet, CreditCard, CheckCircle2, FileText } from 'lucide-react';
-import { api } from '@/lib/api';
+import { payrollApi } from '@/lib/localDb';
 import { useAuth } from '@/store/auth';
 import type { Payroll as PayrollRecord, PayrollStatus } from '@/lib/types';
 import { formatCurrency, currentMonthYear, errorMessage } from '@/lib/format';
@@ -37,16 +37,18 @@ export default function Payroll() {
 
   const isPrivileged = user?.role === 'COMPANY_ADMIN' || user?.role === 'HR';
 
+  const scope = { role: user!.role, companyId: user!.companyId };
+
   const { data: payrolls, isLoading, isError } = useQuery({
     queryKey: ['payroll', monthYear],
-    queryFn: async () =>
-      (await api.get<PayrollRecord[]>('/payroll', { params: { monthYear } })).data,
+    queryFn: async (): Promise<PayrollRecord[]> =>
+      payrollApi.list(scope, isPrivileged ? null : user!.employeeId, monthYear),
   });
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['payroll'] });
 
   const generate = useMutation({
-    mutationFn: async () => (await api.post('/payroll/generate', { monthYear })).data,
+    mutationFn: async () => payrollApi.generate(scope, monthYear),
     onSuccess: (data: { created: number; skipped: number }) => {
       invalidate();
       setBanner(`Generated ${data.created} payslip(s); ${data.skipped} already existed.`);
@@ -56,13 +58,13 @@ export default function Payroll() {
 
   const save = useMutation({
     mutationFn: async () =>
-      (await api.post('/payroll', {
+      payrollApi.upsert({
         employeeId: editing!.employeeId,
         monthYear: editing!.monthYear,
         basicSalary: Number(basicSalary || 0),
         allowances: Number(allowances || 0),
         deductions: Number(deductions || 0),
-      })).data,
+      }),
     onSuccess: () => {
       invalidate();
       closeDialog();
@@ -72,7 +74,7 @@ export default function Payroll() {
 
   const advance = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: PayrollStatus }) =>
-      (await api.patch(`/payroll/${id}/status`, { status })).data,
+      payrollApi.updateStatus(id, status),
     onSuccess: invalidate,
     onError: (err) => setBanner(errorMessage(err)),
   });

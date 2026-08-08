@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Calendar, Clock, CheckCircle2, XCircle } from 'lucide-react';
-import { api } from '@/lib/api';
+import { leavesApi } from '@/lib/localDb';
 import { useAuth } from '@/store/auth';
-import type { LeaveRequest, LeaveStatus } from '@/lib/types';
+import type { LeaveRequest, LeaveStatus, LeaveType } from '@/lib/types';
 import { formatDate, titleCase, errorMessage } from '@/lib/format';
 import { EmptyState, ErrorState } from '@/components/PageHeader';
 import { StatusBadge } from '@/components/StatusBadge';
@@ -44,24 +44,24 @@ export default function Leaves() {
 
   const isPrivileged = user?.role === 'COMPANY_ADMIN' || user?.role === 'HR';
 
+  const scope = { role: user!.role, companyId: user!.companyId };
+
   const { data: requests, isLoading, isError } = useQuery({
     queryKey: ['leaves', statusFilter],
-    queryFn: async () =>
-      (await api.get<LeaveRequest[]>('/leaves', {
-        params: statusFilter ? { status: statusFilter } : {},
-      })).data,
+    queryFn: async (): Promise<LeaveRequest[]> =>
+      leavesApi.list(scope, isPrivileged ? null : user!.employeeId, statusFilter),
   });
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['leaves'] });
 
   const apply = useMutation({
     mutationFn: async () =>
-      (await api.post('/leaves', {
-        leaveType,
+      leavesApi.create(user!.employeeId!, {
+        leaveType: leaveType as LeaveType,
         startDate,
         endDate,
         reason: reason || null,
-      })).data,
+      }),
     onSuccess: () => {
       invalidate();
       closeDialog();
@@ -71,13 +71,13 @@ export default function Leaves() {
 
   const decide = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: 'APPROVED' | 'REJECTED' }) =>
-      (await api.patch(`/leaves/${id}/decision`, { status })).data,
+      leavesApi.decide(id, status),
     onSuccess: invalidate,
     onError: (err) => setActionError(errorMessage(err)),
   });
 
   const cancel = useMutation({
-    mutationFn: async (id: string) => (await api.delete(`/leaves/${id}`)).data,
+    mutationFn: async (id: string) => leavesApi.remove(id),
     onSuccess: invalidate,
     onError: (err) => setActionError(errorMessage(err)),
   });

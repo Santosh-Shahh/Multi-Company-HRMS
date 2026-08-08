@@ -56,6 +56,6 @@ export const currentMonthYear = (): string => {
 };
 
 export const errorMessage = (error: unknown): string => {
-  const response = (error as { response?: { data?: { error?: string } } })?.response;
-  return response?.data?.error ?? 'Something went wrong. Please try again.';
+  if (error instanceof Error && error.message) return error.message;
+  return 'Something went wrong. Please try again.';
 };

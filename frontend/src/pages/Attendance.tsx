@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { LogIn, LogOut, Calendar, Clock, CheckCircle2, AlertTriangle, UserX, Download } from 'lucide-react';
-import { api } from '@/lib/api';
+import { attendanceApi } from '@/lib/localDb';
 import { useAuth } from '@/store/auth';
 import type { Attendance as AttendanceRecord } from '@/lib/types';
 import { formatDate, formatTime, errorMessage } from '@/lib/format';
@@ -46,13 +46,19 @@ export default function Attendance() {
 
   const { data: today } = useQuery({
     queryKey: ['attendance', 'today'],
-    queryFn: async () => (await api.get<AttendanceRecord | null>('/attendance/me/today')).data,
+    queryFn: async (): Promise<AttendanceRecord | null> => attendanceApi.today(user!.employeeId!),
+    enabled: Boolean(user?.employeeId),
   });
 
   const { data: records, isLoading, isError } = useQuery({
     queryKey: ['attendance', from, to],
-    queryFn: async () =>
-      (await api.get<AttendanceRecord[]>('/attendance', { params: { from, to } })).data,
+    queryFn: async (): Promise<AttendanceRecord[]> =>
+      attendanceApi.list(
+        { role: user!.role, companyId: user!.companyId },
+        isPrivileged ? null : user!.employeeId,
+        from,
+        to
+      ),
   });
 
   const invalidate = () => {
@@ -60,13 +66,13 @@ export default function Attendance() {
   };
 
   const punchIn = useMutation({
-    mutationFn: async () => (await api.post('/attendance/check-in')).data,
+    mutationFn: async () => attendanceApi.checkIn(user!.employeeId!),
     onSuccess: invalidate,
     onError: (err) => setError(errorMessage(err)),
   });
 
   const punchOut = useMutation({
-    mutationFn: async () => (await api.post('/attendance/check-out')).data,
+    mutationFn: async () => attendanceApi.checkOut(user!.employeeId!),
     onSuccess: invalidate,
     onError: (err) => setError(errorMessage(err)),
   });

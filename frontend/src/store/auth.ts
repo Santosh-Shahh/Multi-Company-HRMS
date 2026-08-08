@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { api } from '../lib/api';
+import { findUserByCredentials } from '../lib/localDb';
 
 export type UserRole = 'SUPER_ADMIN' | 'COMPANY_ADMIN' | 'HR' | 'EMPLOYEE';
 
@@ -10,43 +10,41 @@ export interface User {
   role: UserRole;
   companyId: string | null;
   companyName: string | null;
+  employeeId: string | null;
 }
 
 interface AuthState {
   user: User | null;
-  token: string | null;
   isAuthenticated: boolean;
-  login: (token: string, user: User) => void;
+  login: (email: string, password: string) => User;
   logout: () => void;
-  fetchProfile: () => Promise<void>;
 }
 
+/** All state is local — this is a frontend-only demo, so "login" just checks
+ * seeded credentials in localStorage rather than calling a real auth server. */
 export const useAuth = create<AuthState>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       user: null,
-      token: null,
       isAuthenticated: false,
-      login: (token: string, user: User) => {
-        localStorage.setItem('token', token);
-        set({ user, token, isAuthenticated: true });
+      login: (email: string, password: string) => {
+        const record = findUserByCredentials(email, password);
+        if (!record) {
+          throw new Error('Invalid email or password.');
+        }
+        const user: User = {
+          id: record.id,
+          email: record.email,
+          role: record.role,
+          companyId: record.companyId,
+          companyName: record.companyName,
+          employeeId: record.employeeId,
+        };
+        set({ user, isAuthenticated: true });
+        return user;
       },
       logout: () => {
-        localStorage.removeItem('token');
-        set({ user: null, token: null, isAuthenticated: false });
-      },
-      fetchProfile: async () => {
-        try {
-          const res = await api.get('/auth/me', { timeout: 3000 });
-          if (res.data?.user) {
-            set({ user: { ...get().user!, ...res.data.user }, isAuthenticated: true });
-          }
-        } catch (error: any) {
-          if (error.response?.status === 401) {
-            get().logout();
-          }
-          // Ignore network errors/timeouts so offline/demo mode stays authenticated
-        }
+        set({ user: null, isAuthenticated: false });
       },
     }),
     {

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Search, UserSearch, Briefcase, CheckCircle2, Users, ExternalLink, Trash2 } from 'lucide-react';
-import { api } from '@/lib/api';
+import { candidatesApi } from '@/lib/localDb';
 import type { Candidate, CandidateStatus } from '@/lib/types';
 import { formatDate, errorMessage } from '@/lib/format';
 import { EmptyState, ErrorState } from '@/components/PageHeader';
@@ -68,13 +68,8 @@ export default function Recruitment() {
 
   const { data: candidates, isLoading, isError } = useQuery({
     queryKey: ['candidates', statusFilter, debouncedSearch],
-    queryFn: async () =>
-      (await api.get<Candidate[]>('/candidates', {
-        params: {
-          ...(statusFilter && { status: statusFilter }),
-          ...(debouncedSearch.trim() && { search: debouncedSearch.trim() }),
-        },
-      })).data,
+    queryFn: async (): Promise<Candidate[]> =>
+      candidatesApi.list(statusFilter, debouncedSearch.trim()),
   });
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['candidates'] });
@@ -82,8 +77,8 @@ export default function Recruitment() {
   const save = useMutation({
     mutationFn: async (values: CandidateForm) => {
       const payload = { ...values, resumeUrl: values.resumeUrl || null };
-      if (editing) return (await api.put(`/candidates/${editing.id}`, payload)).data;
-      return (await api.post('/candidates', payload)).data;
+      if (editing) return candidatesApi.update(editing.id, payload);
+      return candidatesApi.create(payload);
     },
     onSuccess: () => {
       invalidate();
@@ -94,13 +89,13 @@ export default function Recruitment() {
 
   const move = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: CandidateStatus }) =>
-      (await api.put(`/candidates/${id}`, { status })).data,
+      candidatesApi.update(id, { status }),
     onSuccess: invalidate,
     onError: (err) => setActionError(errorMessage(err)),
   });
 
   const remove = useMutation({
-    mutationFn: async (id: string) => (await api.delete(`/candidates/${id}`)).data,
+    mutationFn: async (id: string) => candidatesApi.remove(id),
     onSuccess: invalidate,
     onError: (err) => setActionError(errorMessage(err)),
   });

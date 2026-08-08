@@ -1,10 +1,9 @@
 import { useState, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Search, LayoutGrid, List, Mail, Building2, Shield } from 'lucide-react';
-import { api } from '@/lib/api';
+import { employeesApi, departmentsApi } from '@/lib/localDb';
 import { useAuth } from '@/store/auth';
 import type { Employee, Department } from '@/lib/types';
-import { MOCK_EMPLOYEES } from '@/lib/mockData';
 import { formatDate, formatCurrency, errorMessage } from '@/lib/format';
 import { EmptyState, ErrorState } from '@/components/PageHeader';
 import { Badge } from '@/components/ui/badge';
@@ -53,35 +52,19 @@ export default function Directory() {
 
   const canManage = user?.role === 'COMPANY_ADMIN' || user?.role === 'HR';
 
+  const scope = { role: user!.role, companyId: user!.companyId };
+
   const { data: realEmployees, isLoading, isError } = useQuery({
     queryKey: ['employees'],
-    queryFn: async () => (await api.get<Employee[]>('/employees')).data,
+    queryFn: async (): Promise<Employee[]> => employeesApi.list(scope),
   });
 
   const { data: departments } = useQuery({
     queryKey: ['departments'],
-    queryFn: async () => (await api.get<Department[]>('/departments')).data,
+    queryFn: async (): Promise<Department[]> => departmentsApi.list(scope),
   });
 
-  const employeesList = useMemo(() => {
-    if (realEmployees && realEmployees.length > 0) return realEmployees;
-    return MOCK_EMPLOYEES.map((m) => ({
-      id: m.id,
-      companyId: 'swiftdesk',
-      userId: m.id,
-      firstName: m.name.split(' ')[0]!,
-      lastName: m.name.split(' ')[1] ?? '',
-      empCode: `EMP-${m.id.replace('e', '00')}`,
-      departmentId: 'd1',
-      designation: m.role,
-      dateOfJoining: m.joinDate,
-      salary: m.salary,
-      createdAt: '2024-01-01',
-      updatedAt: '2024-01-01',
-      user: { id: m.id, email: m.email, role: 'EMPLOYEE' as const, isActive: m.status === 'ACTIVE', companyId: 'swiftdesk' },
-      department: { id: 'd1', name: m.department, companyId: 'swiftdesk', managerId: null, createdAt: '', updatedAt: '' },
-    }));
-  }, [realEmployees]);
+  const employeesList = useMemo(() => realEmployees ?? [], [realEmployees]);
 
   const save = useMutation({
     mutationFn: async (values: EmployeeForm) => {
@@ -95,14 +78,14 @@ export default function Directory() {
         salary: values.salary ? Number(values.salary) : 0,
       };
       if (editing) {
-        return (await api.put(`/employees/${editing.id}`, { ...base, isActive: values.isActive })).data;
+        return employeesApi.update(editing.id, { ...base, isActive: values.isActive });
       }
-      return (await api.post('/employees', {
+      return employeesApi.create(scope, {
         ...base,
         email: values.email,
         password: values.password,
         role: values.role,
-      })).data;
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['employees'] });
