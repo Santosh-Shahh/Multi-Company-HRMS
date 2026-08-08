@@ -26,7 +26,7 @@ const todayISO = () => new Date().toISOString().slice(0, 10);
 const DEMO_HEATMAP_DAYS: HeatmapDay[] = Array.from({ length: 31 }, (_, i) => {
   const dayNum = i + 1;
   const dateStr = `2026-08-${String(dayNum).padStart(2, '0')}`;
-  const isWeekend = dayNum % 7 === 1 || dayNum % 7 === 2;
+  const isWeekend = dayNum % 7 === 2; // Sunday is the only weekly holiday
   if (isWeekend) return { date: dateStr, dayNum, status: 'weekend' };
   if (dayNum === 15) return { date: dateStr, dayNum, status: 'holiday' };
   if (dayNum === 5 || dayNum === 19) return { date: dateStr, dayNum, status: 'leave', hours: 0 };

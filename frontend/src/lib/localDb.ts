@@ -159,7 +159,7 @@ function buildSeed(): Db {
       date.setHours(0, 0, 0, 0);
       date.setDate(date.getDate() - d);
       const day = date.getDay();
-      if (day === 0 || day === 6) continue; // skip weekends
+      if (day === 0) continue; // Sunday is the only weekly holiday
       const dateStr = date.toISOString().slice(0, 10);
       const checkInHour = 9 + Math.floor(Math.random() * 2);
       const checkInMin = Math.floor(Math.random() * 60);
